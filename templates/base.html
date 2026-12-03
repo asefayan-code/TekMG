@@ -116,10 +116,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .float-bar{position:fixed;z-index:9999;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;background:rgba(255,255,255,.96);box-shadow:0 -3px 12px rgba(0,0,0,.2)}
 .float-bar a{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:.78rem;line-height:1.15;min-height:52px;padding:6px;border-radius:12px;border:2px solid #fff}
 .fb-start{background:#15803d}.fb-check{background:#0f62ac}.fb-call{background:#0b6e99}
-.fb-start-type{display:none}
+.float-bar a.fb-start-type{display:none}
 @media(min-width:900px){
-.fb-start-call{display:none}
-.fb-start-type{display:flex}
+.float-bar a.fb-start-call{display:none}
+.float-bar a.fb-start-type{display:flex}
 }
 .float-bar a:hover{filter:brightness(.92);color:#fff}
 body{padding-bottom:76px}
