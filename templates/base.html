@@ -116,6 +116,11 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .float-bar{position:fixed;z-index:9999;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;padding:8px;background:rgba(255,255,255,.96);box-shadow:0 -3px 12px rgba(0,0,0,.2)}
 .float-bar a{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:.78rem;line-height:1.15;min-height:52px;padding:6px;border-radius:12px;border:2px solid #fff}
 .fb-start{background:#15803d}.fb-check{background:#0f62ac}.fb-call{background:#0b6e99}
+.fb-start-type{display:none}
+@media(min-width:900px){
+.fb-start-call{display:none}
+.fb-start-type{display:flex}
+}
 .float-bar a:hover{filter:brightness(.92);color:#fff}
 body{padding-bottom:76px}
 @media(min-width:900px){
@@ -197,7 +202,8 @@ select{min-height:44px}
 </div></header>
 
 <div class="float-bar" role="navigation" aria-label="Quick actions">
-<a class="fb-start" href="/start-ticket"><i class="fas fa-ticket-alt" aria-hidden="true"></i> Start a New Service Ticket</a>
+<a class="fb-start fb-start-type" href="/start-ticket"><i class="fas fa-ticket-alt" aria-hidden="true"></i> Start a New Service Ticket</a>
+<a class="fb-start fb-start-call" href="tel:+19804797047" aria-label="Call to start a service ticket"><i class="fas fa-phone-alt" aria-hidden="true"></i> Start a Service Ticket (Call)</a>
 <a class="fb-check" href="/ticket-status"><i class="fas fa-search" aria-hidden="true"></i> Check Your Service Ticket</a>
 <a class="fb-call" href="tel:+18182444440" aria-label="Call Tek Media Group at (818) 244-4440"><i class="fas fa-phone-alt" aria-hidden="true"></i> (818) 244-4440</a>
 </div>
