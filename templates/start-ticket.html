@@ -97,6 +97,7 @@
 <p>Fields marked <span style="color:#b42318">*</span> are required.</p>
 <form method="post" action="/start-ticket" autocomplete="on">
 <div class="st-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+<input type="hidden" name="ft" value="{{ ft }}">
 <fieldset><legend>Your information</legend>
 <div class="st-grid">
 <div><label for="stFirst">First name <i>*</i></label><input id="stFirst" name="firstname" type="text" required maxlength="60" autocomplete="given-name" value="{{ form.firstname }}"></div>

@@ -9,6 +9,7 @@ from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, D
 from flowcharts import OTHER_BRANDS, OTHER_BY_SLUG, brand_flow, lens_flow
 from sitesearch import search as site_search
 import ticketlookup
+import formguard
 import boxpay
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 
@@ -411,7 +412,7 @@ def start_ticket():
         ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact),
                    items=items or [{}], service_request=service)
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
-        if f.get("website"):  # hidden field only robots fill in
+        if f.get("website") or formguard.is_bot(f):  # hidden field / hidden signed timer: only robots trip these
             ctx["numbers"] = []
         elif not ticketlookup.api_key():
             ctx["error"] = "Online tickets are not available right now. Call us to open a ticket."
@@ -443,6 +444,7 @@ def start_ticket():
             except Exception:
                 app.logger.exception("new ticket failed")
                 ctx["error"] = "We could not open your ticket right now. Try again in a few minutes or call us."
+    ctx["ft"] = formguard.token()
     resp = app.make_response(render_template("start-ticket.html", **ctx))
     resp.headers["Cache-Control"] = "no-store"
     return resp
