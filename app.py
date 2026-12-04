@@ -479,6 +479,70 @@ def box_paid():
     return resp
 
 
+BEOGRAM_FLAT = ["1000", "1200", "1202", "1500", "1600", "1700", "2000", "2200", "3000"]
+
+
+def _estimate_answer(model):
+    """Instant answer shown after step 1 of the quick estimate. Only states a price we actually publish."""
+    m = (model or "").lower()
+    if "beogram" in m and any(n in m for n in BEOGRAM_FLAT):
+        return {"title": "Flat rate repair: $325",
+                "text": "Your Beogram turntable qualifies for our flat rate Bang & Olufsen repair: $325 including repair parts "
+                        "(cosmetic parts not included). We work nationwide by mail."}
+    return {"title": "Estimates are free",
+            "text": "We repair this kind of equipment. A technician will review your model and issue and give you "
+                    "an exact estimate. Tell us where to send it."}
+
+
+@app.route("/estimate", methods=["GET", "POST"])
+def estimate():
+    """Promo: Get a quick estimate. Step 1 = model, year, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
+    ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": ""}
+    if request.method == "POST":
+        f = request.form
+
+        def val(name, n=120):
+            return " ".join((f.get(name) or "").split())[:n]
+
+        data = {"model": val("model", 80), "year": val("year", 12), "issue": (f.get("issue") or "").strip()[:1000]}
+        ctx["f"] = data
+        ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+        if f.get("website") or formguard.is_bot(f):  # honeypot / hidden timer: only robots trip these
+            ctx.update(step=3)
+        elif not (data["model"] and data["issue"]):
+            ctx["error"] = "Enter the brand and model and tell us the issue."
+        elif not ticketlookup.allowed("est:" + ip, limit=6, window=3600):
+            ctx["error"] = "Too many requests. Wait a while and try again, or call us at (818) 244-4440."
+        elif f.get("step") != "2":
+            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+        else:
+            email, phone = val("email", 120), ticketlookup.digits(val("phone", 20))
+            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+            if not ("@" in email and "." in email.split("@")[-1]) and len(phone) < 10:
+                ctx["error"] = "Enter a 10-digit phone number or an email address."
+            elif not ticketlookup.api_key():
+                ctx["error"] = "We could not take your request right now. Call us at (818) 244-4440."
+            else:
+                try:
+                    desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nYear: %s\nIssue: %s\n\nContact: %s"
+                            % (data["model"], data["year"] or "not given", data["issue"], email or phone))
+                    lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + data["model"])[:250],
+                            "ticket_description": desc}
+                    if email:
+                        lead["email"] = email
+                    if len(phone) >= 10:
+                        lead["phone"] = val("phone", 20)
+                    ticketlookup._post("leads", lead)
+                    ctx.update(step=3)
+                except Exception:
+                    app.logger.exception("quick estimate lead failed")
+                    ctx["error"] = "We could not take your request right now. Call us at (818) 244-4440."
+    ctx["ft"] = formguard.token()
+    resp = app.make_response(render_template("estimate.html", **ctx))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
 @app.route("/ticket-status", methods=["GET", "POST"])
 def ticket_status():
     """Customer ticket lookup: last name + phone number, answered from RepairShopr."""
