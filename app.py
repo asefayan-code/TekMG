@@ -24,19 +24,19 @@ def inject_year():
     return {"year": datetime.date.today().year}
 
 
-SPECIAL_PREFIX = "35788"
+SPECIAL_PREFIX = "3578"
 SPECIAL_START = datetime.date(2026, 12, 4)  # first code goes live at noon Pacific on this date
 
 
 def special_code():
-    """Coupon code: 35788 + a number that counts up by one at midnight and noon Pacific time."""
+    """5-digit coupon code: 3578 + a last digit that counts up at midnight and noon Pacific time."""
     try:
         from zoneinfo import ZoneInfo
         now = datetime.datetime.now(ZoneInfo("America/Los_Angeles"))
     except Exception:
         now = datetime.datetime.utcnow() - datetime.timedelta(hours=8)
     half_days = (now.date() - SPECIAL_START).days * 2 + (1 if now.hour >= 12 else 0) - 1
-    return SPECIAL_PREFIX + "%03d" % (max(half_days, 0) + 1)
+    return SPECIAL_PREFIX + str((8 + max(half_days, 0)) % 10)  # 5 digits: 35788, 35789, 35780, 35781 ...
 
 
 @app.context_processor
