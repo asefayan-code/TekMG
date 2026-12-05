@@ -115,14 +115,14 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .site-search:focus-within{box-shadow:0 0 0 3px #ffbf00}
 .float-bar{position:fixed;z-index:9999;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:8px;background:rgba(255,255,255,.96);box-shadow:0 -3px 12px rgba(0,0,0,.2)}
 .float-bar a{display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;color:#fff;font-weight:700;font-size:.78rem;line-height:1.15;min-height:52px;padding:6px;border-radius:12px;border:2px solid #fff}
-.fb-start{background:#15803d}.fb-check{background:#0f62ac}.fb-call{background:#0b6e99}.fb-est{background:#d9480f}
+.fb-start{background:#15803d}.fb-check{background:#0f62ac}.fb-call{background:#0b6e99}.fb-est{background:#d9480f}.fb-sms{background:#6d28d9}
 .float-bar a.fb-start-type{display:none}
 @media(min-width:900px){
 .float-bar a.fb-start-call{display:none}
 .float-bar a.fb-start-type{display:flex}
 }
 .float-bar a:hover{filter:brightness(.92);color:#fff}
-body{padding-bottom:132px}
+body{padding-bottom:190px}
 @media(min-width:900px){
 .float-bar{left:auto;right:12px;bottom:12px;display:flex;flex-direction:column;gap:8px;padding:0;background:none;box-shadow:none}
 .float-bar a{font-size:1rem;min-height:48px;padding:12px 18px;border-radius:50px;box-shadow:0 4px 14px rgba(0,0,0,.3);white-space:nowrap}
@@ -207,6 +207,7 @@ select{min-height:44px}
 <a class="fb-start fb-start-call" href="tel:+19804797047" aria-label="Call to open a service ticket"><i class="fas fa-phone-alt" aria-hidden="true"></i> Open Service Ticket</a>
 <a class="fb-check" href="/ticket-status"><i class="fas fa-search" aria-hidden="true"></i> Check Your Service Ticket</a>
 <a class="fb-call" href="tel:+18182444440" aria-label="Call Tek Media Group at (818) 244-4440"><i class="fas fa-phone-alt" aria-hidden="true"></i> (818) 244-4440</a>
+<a class="fb-sms" href="sms:+19063393280" aria-label="Send Tek Media Group a text message"><i class="fas fa-comment-sms" aria-hidden="true"></i> Quick SMS Us</a>
 </div>
 
 <main id="main-content" tabindex="-1">
