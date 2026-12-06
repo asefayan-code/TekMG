@@ -516,7 +516,7 @@ def _estimate_answer(model):
 
 @app.route("/estimate", methods=["GET", "POST"])
 def estimate():
-    """Promo: Get a quick estimate. Step 1 = model, year, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
+    """Promo: Get a quick estimate. Step 1 = model, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
     ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": ""}
     if request.method == "POST":
         f = request.form
@@ -524,7 +524,7 @@ def estimate():
         def val(name, n=120):
             return " ".join((f.get(name) or "").split())[:n]
 
-        data = {"model": val("model", 80), "year": val("year", 12), "issue": (f.get("issue") or "").strip()[:1000]}
+        data = {"model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
         ctx["f"] = data
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # honeypot / hidden timer: only robots trip these
@@ -544,8 +544,8 @@ def estimate():
                 ctx["error"] = "We could not take your request right now. Call us at (818) 244-4440."
             else:
                 try:
-                    desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nYear: %s\nIssue: %s\n\nContact: %s"
-                            % (data["model"], data["year"] or "not given", data["issue"], email or phone))
+                    desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nIssue: %s\n\nContact: %s"
+                            % (data["model"], data["issue"], email or phone))
                     lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + data["model"])[:250],
                             "ticket_description": desc}
                     if email:

@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Get a Quick Estimate | Tek Media Group{% endblock %}
-{% block desc %}Tell us your model, year and the issue and get a quick repair estimate from Tek Media Group.{% endblock %}
+{% block desc %}Tell us your model and the issue and get a quick repair estimate from Tek Media Group.{% endblock %}
 {% block canon %}/estimate{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 {% block head %}<style>
@@ -26,7 +26,7 @@
 {% if step == 3 %}
 <div class="es-ans" role="status"><b>Thank you. We got your request.</b>We will contact you with your estimate. For anything urgent, call (818) 244-4440.</div>
 {% else %}
-{% if step == 1 %}<p>Tell us your model, the year and the issue.</p>{% endif %}
+{% if step == 1 %}<p>Tell us your model and the issue.</p>{% endif %}
 {% if error %}<div class="es-msg" role="alert">{{ error }}</div>{% endif %}
 {% if step == 2 %}
 <div class="es-ans" role="status"><b>{{ answer.title }}</b>{{ answer.text }}</div>
@@ -37,15 +37,12 @@
 {% if step == 1 %}
 <label for="esModel">Brand and model</label>
 <input id="esModel" name="model" type="text" required maxlength="80" placeholder="Example: Bang &amp; Olufsen Beogram 1200" value="{{ f.model }}">
-<label for="esYear">Year</label>
-<input id="esYear" name="year" type="text" inputmode="numeric" maxlength="12" placeholder="Example: 1975" value="{{ f.year }}">
 <label for="esIssue">What is the issue?</label>
 <textarea id="esIssue" name="issue" required maxlength="1000">{{ f.issue }}</textarea>
 <button type="submit">Get my estimate</button>
 {% else %}
 <input type="hidden" name="step" value="2">
 <input type="hidden" name="model" value="{{ f.model }}">
-<input type="hidden" name="year" value="{{ f.year }}">
 <input type="hidden" name="issue" value="{{ f.issue }}">
 <p><b>Where should we send your estimate?</b> Enter a phone number or an email.</p>
 <label for="esPhone">Phone number</label>
