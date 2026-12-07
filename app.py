@@ -400,6 +400,8 @@ def start_ticket():
         if request.args.get("flat"):  # Beogram flat-rate page: B&O item, $55 box price shown
             first.update(type="Bang & Olufsen", brand="Bang & Olufsen")
             ctx["flat"] = True
+        if request.args.get("bo"):  # model picker on the tekmg.com Bang & Olufsen page
+            first.update(type="Bang & Olufsen", brand="Bang & Olufsen")
         if request.args.get("service") in SERVICE_REQUESTS:
             ctx["service_request"] = request.args.get("service")
         if request.args.get("model"):
