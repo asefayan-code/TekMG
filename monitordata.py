@@ -16,6 +16,17 @@ SONY_MONITORS = [
     {"name": "Sony PVM-20M2U", "slug": "sony-pvm-20m2u", "kind": "crt", "display": "CRT", "size": "20 inches (4:3)"},
 ]
 
+# Models over seven years old (and CRTs) are no longer listed; their old pages go to /monitor-repair.
+_KEEP = ("sony-pvm-x3200", "sony-bvm-hx310", "sony-lmd-a240")
+MONITOR_RETIRED = {m["slug"] for m in SONY_MONITORS if m["slug"] not in _KEEP}
+SONY_MONITORS[:] = [m for m in SONY_MONITORS if m["slug"] in _KEEP] + [
+    {"name": "Sony BVM-HX3110", "slug": "sony-bvm-hx3110", "kind": "lcd", "display": "4K HDR dual-layer LCD", "size": "30.5 inches"},
+    {"name": "Sony BVM-HX1710", "slug": "sony-bvm-hx1710", "kind": "lcd", "display": "4K HDR LCD", "size": "17 inches"},
+    {"name": "Sony PVM-X2400", "slug": "sony-pvm-x2400", "kind": "lcd", "display": "4K HDR LCD with LED backlight", "size": "24 inches"},
+    {"name": "Sony PVM-X1800", "slug": "sony-pvm-x1800", "kind": "lcd", "display": "4K HDR LCD with LED backlight", "size": "18.4 inches"},
+    {"name": "Sony LMD-A180", "slug": "sony-lmd-a180", "kind": "lcd", "display": "LCD", "size": "18 inches"},
+]
+
 SONY_BY_SLUG = {m["slug"]: m for m in SONY_MONITORS}
 
 # Problems and services by display kind (from the owner's monitor repair pages)

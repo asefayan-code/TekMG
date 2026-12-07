@@ -2,7 +2,7 @@ import datetime
 import os
 
 from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS, LENS_REDIRECTS
-from monitordata import PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
+from monitordata import MONITOR_RETIRED, PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
 from modelinfo import LENS_FACTS, LENS_FACTS_SOURCE, lens_info, monitor_info
 from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, DECK_BRANDS,
                         DECK_BRAND_NAMES, DECK_MODEL_COUNT)
@@ -103,6 +103,8 @@ def monitor_model(slug):
     key = slug.lower()
     model = SONY_BY_SLUG.get(key)
     if not model:
+        if key in MONITOR_RETIRED:  # older model no longer listed
+            return redirect("/monitor-repair", code=301)
         abort(404)
     if key != slug:
         return redirect("/monitor-repair/" + key, code=301)
