@@ -148,6 +148,9 @@ input,select,textarea{font-size:16px}
 table{max-width:100%}
 [class$="-crumbs"] a,.lm-nav a,.cam-more a{display:inline-block;padding:11px 0;min-height:44px;box-sizing:border-box}
 select{min-height:44px}
+.hol-bar{background:#b3122b;color:#fff;text-align:center;font-weight:600;font-size:.92rem;line-height:1.4;padding:9px 14px}
+.hol-bar b{font-weight:800}.hol-bar .off{background:#fff;color:#b3122b;border-radius:4px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+@media(max-width:600px){.hol-bar{font-size:.82rem}}
 </style>
 <meta name="description" content="{% block desc %}Tek Media Group electronics repair in Burbank, CA. Call (818) 244-4440.{% endblock %}">
 <link rel="canonical" href="https://tekmg.com{% block canon %}/{% endblock %}">
@@ -162,6 +165,7 @@ select{min-height:44px}
 {% block head %}{% endblock %}
 </head>
 <body>
+<div class="hol-bar" role="note"><b>Holiday hours:</b> CLOSED Dec 22 &ndash; Jan 3, reopen Mon Jan 4 &middot; <span class="off">Save 30% on nationwide shipping</span></div>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav-wrapper" id="navWrap"><div class="container">
 <div class="row-first">
