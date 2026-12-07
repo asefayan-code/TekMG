@@ -36,7 +36,7 @@
       <h1>Flat Rate <b>Bang &amp; Olufsen Turntable Repair</b></h1>
       <p>Beogram turntable repair at one flat price.</p>
     </div>
-    <div class="bo-price"><b>$355</b><span>Flat rate. <mark style="background:#ffeb3b;color:#1a1a1c;padding:2px 6px">Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts might not qualify.</mark></span></div>
+    <div class="bo-price"><b>$355</b><span>Flat rate. <mark style="background:#ffeb3b;color:#1a1a1c;padding:2px 6px">Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts do not qualify.</mark></span></div>
     <div class="bo-fr">
       {% for n,img in [('1000','beogram-1000'),('1200','beogram-1200'),('1202','beogram-1202'),('1500','beogram-1500'),('1600','beogram-1600'),('1700','beogram-1700'),('2000',''),('2200','beogram-2200'),('3000','beogram-3000')] %}
       <div class="row">{% if img %}<img src="/images/bo/{{ img }}-flat-rate-repair.jpg" alt="Bang &amp; Olufsen Beogram {{ n }} turntable" loading="lazy" width="110" height="90">{% else %}<div class="ph"></div>{% endif %}
@@ -61,7 +61,7 @@
 </section>
 
 {% set page_url='/bang-olufsen/beogram-flat-rate-repair' %}{% set page_name='Beogram Flat-Rate Repair' %}
-{% set faqs = [('What does the Beogram flat-rate repair cost?','$355 flat rate. Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts might not qualify.'),('Which Beogram turntables qualify?','Beogram 1000, 1200, 1202, 1500, 1600, 1700, 2000, 2200 and 3000.'),('Can I mail my turntable?','Yes. We offer nationwide mail service. Pickup and delivery is available from San Diego to San Francisco.'),('How do I start a repair?','Open the service request page, choose your model, and we will follow up. You can also call (818) 244-4440.')] %}
+{% set faqs = [('What does the Beogram flat-rate repair cost?','$355 flat rate. Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts do not qualify.'),('Which Beogram turntables qualify?','Beogram 1000, 1200, 1202, 1500, 1600, 1700, 2000, 2200 and 3000.'),('Can I mail my turntable?','Yes. We offer nationwide mail service. Pickup and delivery is available from San Diego to San Francisco.'),('How do I start a repair?','Open the service request page, choose your model, and we will follow up. You can also call (818) 244-4440.')] %}
 {% set faq_ld = [] %}{% for q,a in faqs %}{% set _ = faq_ld.append({'@type':'Question','name':q|striptags|replace('&amp;','&'),'acceptedAnswer':{'@type':'Answer','text':a|striptags|replace('&amp;','&')}}) %}{% endfor %}
 {% include "_bo_faq.html" %}
 </div>

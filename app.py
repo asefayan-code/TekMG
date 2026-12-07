@@ -507,7 +507,7 @@ def _estimate_answer(model):
     m = (model or "").lower()
     if "beogram" in m and any(n in m for n in BEOGRAM_FLAT):
         return {"title": "Flat rate repair: $355",
-                "text": "Your Beogram turntable qualifies for our flat rate Bang & Olufsen repair: $355. Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts might not qualify. We work nationwide by mail."}
+                "text": "Your Beogram turntable qualifies for our flat rate Bang & Olufsen repair: $355. Some parts are included; excluded are cosmetic and Stylus parts; physically broken parts do not qualify. We work nationwide by mail."}
     return {"title": "Estimates are free",
             "text": "We repair this kind of equipment. A technician will review your model and issue and give you "
                     "an exact estimate. Tell us where to send it."}
