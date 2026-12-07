@@ -36,7 +36,7 @@
 <input type="hidden" name="ft" value="{{ ft }}">
 {% if step == 1 %}
 <label for="esModel">Brand and model</label>
-<input id="esModel" name="model" type="text" required maxlength="80" placeholder="Example: Bang &amp; Olufsen Beogram 1200" value="{{ f.model }}">
+<input id="esModel" name="model" type="text" required maxlength="80" value="{{ f.model }}">
 <label for="esIssue">What is the issue?</label>
 <textarea id="esIssue" name="issue" required maxlength="1000">{{ f.issue }}</textarea>
 <button type="submit">Get my estimate</button>
