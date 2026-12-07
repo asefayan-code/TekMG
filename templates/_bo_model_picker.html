@@ -415,4 +415,4 @@
         <a id="boModelGo" href="/start-ticket?bo=1" style="display:inline-block;padding:18px 26px;font-size:18px;background:var(--red);color:#fff;font-weight:600;text-decoration:none">Start a service ticket</a>
       </div>
     </div>
-    <script>document.getElementById("boModel").addEventListener("change",function(){var u="/start-ticket?bo=1";if(this.value){u+="&model="+encodeURIComponent(this.value)}document.getElementById("boModelGo").href=u});</script>
+    <script>document.getElementById("boModel").addEventListener("change",function(){var u="/start-ticket?bo=1";if(this.value){u+="&model="+encodeURIComponent(this.value)}document.getElementById("boModelGo").href=u;if(this.value){location.href=u}});</script>
