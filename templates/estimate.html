@@ -24,9 +24,9 @@
 <div class="es">
 <h1>Get a quick estimate</h1>
 {% if step == 3 %}
-<div class="es-ans" role="status"><b>Thank you. We got your request.</b>We will contact you with your estimate. For anything urgent, call (818) 244-4440.</div>
+<div class="es-ans" role="status"><b>Thank you. We got your request.</b>We will text you your estimate. For anything urgent, call (818) 244-4440.</div>
 {% else %}
-{% if step == 1 %}<p>Tell us your model and the issue.</p>{% endif %}
+{% if step == 1 %}<p>Tell us your model and the issue. We will text you your estimate.</p>{% endif %}
 {% if error %}<div class="es-msg" role="alert">{{ error }}</div>{% endif %}
 {% if step == 2 %}
 <div class="es-ans" role="status"><b>{{ answer.title }}</b>{{ answer.text }}</div>
@@ -44,13 +44,13 @@
 <input type="hidden" name="step" value="2">
 <input type="hidden" name="model" value="{{ f.model }}">
 <input type="hidden" name="issue" value="{{ f.issue }}">
-<p><b>Where should we send your estimate?</b> Enter a phone number or an email.</p>
-<label for="esPhone">Phone number</label>
+<p><b>We will text your estimate to your phone.</b> Enter your mobile number. If you cannot get texts, enter an email instead.</p>
+<label for="esPhone">Mobile number</label>
 <input id="esPhone" name="phone" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(818) 555-1234">
 <div class="es-or">or</div>
 <label for="esEmail">Email</label>
 <input id="esEmail" name="email" type="email" maxlength="120" autocomplete="email">
-<button type="submit">Send me my estimate</button>
+<button type="submit">Text me my estimate</button>
 {% endif %}
 </form>
 {% endif %}
