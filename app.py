@@ -640,6 +640,15 @@ def search_json():
     return resp
 
 
+@app.after_request
+def keep_render_address_out_of_google(resp):
+    """The onrender.com address is a working copy: tell search engines not to list it.
+    Does nothing once the site is served from its own domain."""
+    if request.host.split(":")[0].endswith(".onrender.com"):
+        resp.headers["X-Robots-Tag"] = "noindex"
+    return resp
+
+
 @app.route("/robots.txt")
 def robots():
     return Response("User-agent: *\nAllow: /\n\nUser-agent: GPTBot\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: ChatGPT-User\nAllow: /\n\nUser-agent: ClaudeBot\nAllow: /\n\nUser-agent: Claude-User\nAllow: /\n\nUser-agent: Claude-SearchBot\nAllow: /\n\nUser-agent: anthropic-ai\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nUser-agent: Google-Extended\nAllow: /\n\nUser-agent: Applebot-Extended\nAllow: /\n\nSitemap: https://tekmg.com/sitemap.xml\n", mimetype="text/plain")
