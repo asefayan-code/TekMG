@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Check Your Service Ticket | Tek Media Group{% endblock %}
+{% block title %}Check on Your Repair Status | Tek Media Group{% endblock %}
 {% block desc %}Check the status of your Tek Media Group service ticket with your last name and phone number.{% endblock %}
 {% block canon %}/ticket-status{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
@@ -27,7 +27,7 @@
 </style>{% endblock %}
 {% block content %}
 <div class="tk">
-<h1>Check Your Service Ticket</h1>
+<h1>Check on Your Repair Status</h1>
 {% macro row(t) %}<li{% if t in tickets.done %} class="tk-done"{% endif %}><div class="tk-top"><span class="tk-num">Ticket #{{ t.number }}</span><span class="tk-st">{{ t.status or 'Open' }}</span></div>
 {% if t.subject %}<div class="tk-sub">{{ t.subject }}</div>{% endif %}
 <div class="tk-date">{% if t.created %}Opened {{ t.created }}{% endif %}{% if t.updated and t.updated != t.created %} &middot; Updated {{ t.updated }}{% endif %}</div></li>{% endmacro %}
