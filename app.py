@@ -402,6 +402,8 @@ def start_ticket():
             ctx["flat"] = True
         if request.args.get("bo"):  # model picker on the tekmg.com Bang & Olufsen page
             first.update(type="Bang & Olufsen", brand="Bang & Olufsen")
+        if request.args.get("lens") in BRANDS_BY_TYPE["Lens (Box, ENG, Studio)"]:  # model picker on the lens sites
+            first.update(type="Lens (Box, ENG, Studio)", brand=request.args.get("lens"))
         if request.args.get("service") in SERVICE_REQUESTS:
             ctx["service_request"] = request.args.get("service")
         if request.args.get("model"):
