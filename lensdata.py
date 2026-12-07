@@ -284,6 +284,77 @@ CANON_MODELS = [
     {'name': 'Canon HJ18ex28B', 'slug': 'canon-hj18ex28b', 'zoom': '18', 'wide': '28'},
 ]
 
+# ---- Clean-up: keep one page per real lens, and remember where removed pages should go ----
+import re as _re
+
+_REAL = {
+    "fujinon": """UA125x8 UA107x8.4 UA80x9 UA70x8.7 UA27x6.5 XA101x8.9 XA99x8.4 XA88x8.8 XA88x12.5 XA87x9.3 XA87x13.2
+        XA77x9.5 XA76x9.3 XA72x9.3 XA66x9.3 HA66x9.5 HA66x13.5 XA55x9.5 XA50x9.5 HA40x10.5 HA27x6.5 HA26x6.7 XA25x6.7
+        HA24x7 HA22x7.2 XA22x7 XA19x7.4 HP66x15.2 HP11x22.5 HP7.5x8.5 AH80x9.5 AH80x13.5 AH70x9.5 AH70x13.5 AH66x9.5
+        AH66x13.5 AH60x9.5 AH55x9.5 A55x9.5 AH50x9.5 A44x9.5 A34x10 A34x20.5 AH24x7 AH20x7 A20x7 AH20x8 A20x8 A18x8
+        A17x8.5 A15x8 UA46x9.5 UA46x13.5 HA42x9.7 HA42x13.5 UA13x4.5 UA14x4.5 UA18x5.5 UA18x7.6 UA22x4.8 UA22x8
+        UA23x7.6 UA24x7.8 LA30x7.8 LA16x6.3 HA13x4.5 HA14x4.5 HA16x6.3 HA18x5.5 HA18x7.6 HA19x7.4 HA22x7.3 HA22x7.8
+        HA23x7.6 HA25x11.5 HA25x16.5 ZA12x4.5 ZA17x7.6 ZA22x7.6 XA20x8.5 XA17x7.6 XA44x9.7 HS18x5.5""".split(),
+    "canon": """UJ122x8.2 UJ111x8.3 UJ90x9 UJ86x9.3 UJ66x9 UJ27x6.5 XJ100x9.3 XJ95x8.6 XJ95x12.4 XJ86x9.3 XJ86x13.5
+        XJ80x8.8 XJ76x9 XJ75x9.3 XJ72x9.3 XJ60x9 XJ27x6.5 XJ25x6.8 XJ22x7.3 CJ45x9.7 CJ45x13.6 HJ40x10 HJ40x14
+        CJ12x4.3 CJ14x4.3 CJ15x4.3 CJ15x8.5 CJ17x6.2 CJ18x7.6 CJ20x5 CJ20x7.8 CJ24x7.5 CJ25x7.6 CJ27x7.3 CJ18x28
+        HJ11x4.7 HJ14x4.3 HJ15x8.5 HJ17x6.2 HJ17x7.6 HJ18x7.6 HJ21x7.5 HJ22x7.6 HJ24x7.5 HJ18x28 KJ10x4.5 KJ17x7.7
+        KJ22x7.6 KJ13x6 KJ20x8.2""".split(),
+}
+_NAMED = ("UHD-DIGISUPER 51", "DIGISUPER 62", "SK20-35-ESM", "DUVO 25-1000MM")
+
+
+def _key(name):
+    hits = _re.findall(r"([A-Za-z]{1,2})\s*(\d+(?:\.\d+)?)s?e?x(\d+(?:\.\d+)?)", name, _re.I)
+    if hits:
+        p, z, w = hits[-1]
+        return (p.upper() + z + "x" + w, "AF" if _re.search(r"\bAF\b", name) else "")
+    return (name.upper().split(" ", 1)[1], "")
+
+
+def _tidy(name):
+    """Display name without the leftover tags the old list carried."""
+    n = _re.sub(r'\s+4K UHDgc 2/3" 24x$', "", name)
+    n = _re.sub(r"\s+(8K|4K Plus|4K|HD Box Lens|HD)$", "", n)
+    n = _re.sub(r"(-S35|-U)$", "", n)
+    n = _re.sub(r"BERDS$", "BERD", n)
+    return _re.sub(r"(?<=\d)X(?=\d)", "x", n)
+
+
+def _clean(models, brand):
+    real = set(_REAL[brand])
+    keep, redirects, by_key = [], {}, {}
+    for m in models:
+        k = _key(m["name"])
+        ok = k[0] in real or k[0] in _NAMED
+        # a UHD-DIGISUPER written with an HD "XJ" code is a wrong entry
+        if ok and brand == "canon" and "UHD" in m["name"] and k[0].startswith("XJ"):
+            ok = False
+        if not ok:
+            redirects[m["slug"]] = None
+            continue
+        by_key.setdefault(k, []).append(m)
+    for m in models:
+        k = _key(m["name"])
+        group = by_key.get(k)
+        if not group or m["slug"] in redirects:
+            continue
+        best = min(group, key=lambda x: (len(x["name"]), group.index(x)))
+        if m is best:
+            m["name"] = _tidy(m["name"])
+            keep.append(m)
+        else:
+            redirects[m["slug"]] = best["slug"]
+    return keep, redirects
+
+
+LENS_REDIRECTS = {}
+for _b, _lst in (("fujinon", FUJINON_MODELS), ("canon", CANON_MODELS)):
+    _keep, _red = _clean(list(_lst), _b)
+    _lst[:] = _keep
+    LENS_REDIRECTS[_b] = _red
+
+
 FUJINON_BY_SLUG = {m["slug"]: m for m in FUJINON_MODELS}
 CANON_BY_SLUG = {m["slug"]: m for m in CANON_MODELS}
 

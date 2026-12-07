@@ -1,7 +1,7 @@
 import datetime
 import os
 
-from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS
+from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS, LENS_REDIRECTS
 from monitordata import PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
 from modelinfo import LENS_FACTS, LENS_FACTS_SOURCE, lens_info, monitor_info
 from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, DECK_BRANDS,
@@ -81,6 +81,9 @@ def lens_model(brand, slug):
     key = slug.lower()
     model = b["by_slug"].get(key)
     if not model:
+        if key in LENS_REDIRECTS[b["slug"]]:  # removed duplicate or wrong model number
+            to = LENS_REDIRECTS[b["slug"]][key]
+            return redirect("/lens-repair/" + b["slug"] + ("/" + to if to else ""), code=301)
         abort(404)
     if brand != b["slug"] or key != slug:
         return redirect("/lens-repair/" + b["slug"] + "/" + key, code=301)
