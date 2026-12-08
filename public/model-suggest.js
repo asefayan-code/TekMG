@@ -1,27 +1,51 @@
 (function(){
-var box=document.createElement('div');
-box.setAttribute('role','listbox');
-box.style.cssText='position:absolute;z-index:9999;background:#fff;border:1px solid #9bb3c6;border-radius:6px;box-shadow:0 4px 14px rgba(0,0,0,.18);display:none;max-height:260px;overflow:auto;font:16px/1.3 inherit;min-width:200px';
-document.body.appendChild(box);
-var cur=null,tm=0,seq=0;
-function isTarget(e){return e&&e.matches&&e.matches('#esModel,input[name=equip_model]')}
-function hide(){box.style.display='none';box.innerHTML='';cur=null}
-function place(el){var r=el.getBoundingClientRect();box.style.left=(r.left+window.pageXOffset)+'px';box.style.top=(r.bottom+window.pageYOffset)+'px';box.style.width=r.width+'px'}
-function pick(el,it){el.value=it.m;if(el.id==='esModel'){var bi=document.getElementById('esBrand');if(bi&&!bi.value.trim())bi.value=it.b}hide();el.dispatchEvent(new Event('change',{bubbles:true}))}
-function show(el,items){box.innerHTML='';if(!items.length){hide();return}
-items.forEach(function(it){var d=document.createElement('div');d.setAttribute('role','option');d.style.cssText='padding:10px 12px;cursor:pointer;border-bottom:1px solid #eef2f6';
-d.textContent=el.id==='esModel'?it.b+' '+it.m:it.m;
-d.addEventListener('mousedown',function(ev){ev.preventDefault();pick(el,it)});
-d.addEventListener('touchstart',function(ev){ev.preventDefault();pick(el,it)},{passive:false});
-box.appendChild(d)});
-cur=el;place(el);box.style.display='block'}
-function brandOf(el){if(el.id==='esModel'){var e=document.getElementById('esBrand');return e?e.value.trim():''}var f=el.closest('[data-item]');var b=f&&f.querySelector('[data-brand]');return b?b.value.trim():''}
-function ask(el){var q=el.value.trim();if(!q){hide();return}
-var n=++seq,u='/api/model-suggest?q='+encodeURIComponent(q);
-var b=brandOf(el);if(b)u+='&brand='+encodeURIComponent(b);
-fetch(u,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){if(n===seq&&document.activeElement===el)show(el,j.items||[])}).catch(hide)}
-document.addEventListener('input',function(e){if(!isTarget(e.target))return;e.target.setAttribute('autocomplete','off');clearTimeout(tm);tm=setTimeout(function(){ask(e.target)},150)});
-document.addEventListener('focusout',function(e){if(isTarget(e.target))setTimeout(hide,150)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')hide()});
-window.addEventListener('resize',hide);
+var FUJ='https://tekmg.com/LensRepair/Lens.aspx',seq=0,tm=0,known={},went=false;
+function isModel(e){return e&&e.matches&&e.matches('#esModel,input[name=equip_model]')}
+function isBrand(e){return e&&e.matches&&e.matches('#esBrand,input[data-brand]')}
+function brandList(el){try{return JSON.parse(el.getAttribute('data-brands')||'[]')}catch(x){return[]}}
+function brandInput(el){if(el.id==='esModel')return document.getElementById('esBrand');var f=el.closest('[data-item]');return f&&f.querySelector('[data-brand]')}
+function atEnd(el){return el.selectionStart===el.value.length&&el.selectionEnd===el.value.length}
+function starts(full,q){return full.length>q.length&&full.toLowerCase().indexOf(q.toLowerCase())===0}
+function complete(el,q,full){
+if(el.value!==q||document.activeElement!==el||!atEnd(el))return;
+el.value=full;el.setSelectionRange(q.length,full.length)}
+function ask(el,q){
+var n=++seq,u='/api/model-suggest?q='+encodeURIComponent(q),b=brandInput(el);
+b=b?b.value.trim():'';if(b)u+='&brand='+encodeURIComponent(b);
+fetch(u,{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){
+if(n!==seq)return;var it=j.items||[],i,hit=null;
+for(i=0;i<it.length;i++){known[it[i].m.toLowerCase()]=it[i].b;if(!hit&&starts(it[i].m,q))hit=it[i]}
+if(hit)complete(el,q,hit.m)}).catch(function(){})}
+function guess(e){
+var el=e.target,q,full;
+if(!isBrand(el)&&!isModel(el))return;
+el.setAttribute('autocomplete','off');
+var typed=el._typed||'',v=el.value;
+el._typed=v;
+if(v.length<=typed.length||!atEnd(el)||!v.trim())return;
+q=v;
+if(isBrand(el)){
+var l=brandList(el),i;
+for(i=0;i<l.length;i++){if(starts(l[i],q)){full=l[i];break}}
+if(full)complete(el,q,full);
+return}
+clearTimeout(tm);tm=setTimeout(function(){ask(el,q)},120)}
+function toFujinon(el){
+if(went||!isBrand(el))return;
+if(el.value.trim().toLowerCase()==='fujinon'){went=true;window.location.href=FUJ}}
+document.addEventListener('input',guess);
+document.addEventListener('keydown',function(e){
+var el=e.target;if(!isBrand(el)&&!isModel(el))return;
+var sel=el.selectionStart!==el.selectionEnd;
+if(e.key==='Enter'){
+if(sel){e.preventDefault();var n=el.value.length;el.setSelectionRange(n,n);el._typed=el.value}
+if(isBrand(el)){toFujinon(el)}}
+else if(e.key==='Escape'&&sel){el.value=el.value.slice(0,el.selectionStart);el._typed=el.value}});
+document.addEventListener('change',function(e){
+var el=e.target;
+if(isModel(el)){
+var b=brandInput(el),hit=known[el.value.trim().toLowerCase()];
+if(b&&hit&&!b.disabled&&!b.value.trim()){b.value=hit;toFujinon(b)}}
+else toFujinon(el)});
+document.addEventListener('focusout',function(e){toFujinon(e.target)});
 })();
