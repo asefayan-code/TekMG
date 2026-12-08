@@ -97,7 +97,7 @@
 <div><h2>What to do next</h2>
 {% if service_request == 'Shipping' %}<p>Ship your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and put it in the box with your equipment.</p>
 {% elif service_request == 'Walk-in' %}<p>Bring your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p>Mon-Fri: 8:30 AM &ndash; 5:00 PM<br>Sat-Sun-Holidays: By appointment only</p><p>Bring this page or your work order number.</p>
-{% else %}<p>We will contact you to set up your pickup.</p><p>Keep this page with your equipment for the driver.</p>{% endif %}
+{% else %}<p><b>Someone from our team will contact you with an available pickup date and time.</b></p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and keep it with your equipment for the driver.</p>{% endif %}
 </div>
 </div>
 {% if box %}<p><b>Original shipping box requested.</b> Original shipping boxes are purchasable, if available from Bang &amp; Olufsen.{% if flat %} Cost is $55.00.{% endif %}</p>
@@ -105,21 +105,21 @@
 <p class="wo-foot">Tek Media Group &middot; 711 South Victory Blvd., Burbank CA, 91502 &middot; (818) 244-4440 &middot; as@tekmg.com</p>
 <div class="wo-actions"><button type="button" onclick="window.print()">Print this page</button><a href="/ticket-status">Check on Your Repair Status</a></div>
 </div>
-{% if service_request == 'Shipping' %}
+{% if service_request in ('Shipping', 'Pickup and delivery') %}
 <div class="ship">
-<h2>Shipping instructions</h2>
+<h2>{{ 'Shipping' if service_request == 'Shipping' else 'Pickup' }} instructions</h2>
 <ol>{% for step in ship_steps %}<li>{{ step }}</li>{% endfor %}</ol>
-<p><b>Ship to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>
+{% if service_request == 'Shipping' %}<p><b>Ship to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>{% else %}<p><b>Someone from our team will contact you with an available pickup date and time.</b></p>{% endif %}
 <p>You can print this page or email it to yourself.</p>
 </div>
 <div class="slip" id="packingSlip">
-<div class="slip-top"><img src="/images/logo.png" alt="Tek Media Group" width="150"><div>PACKING SLIP &ndash; PUT INSIDE THE BOX<br><span>{{ today }}</span></div></div>
+<div class="slip-top"><img src="/images/logo.png" alt="Tek Media Group" width="150"><div>PACKING SLIP &ndash; {{ "PUT INSIDE THE BOX" if service_request == "Shipping" else "KEEP WITH THE EQUIPMENT" }}<br><span>{{ today }}</span></div></div>
 <div class="slip-wo"><small>Work order number{{ '' if numbers|length == 1 else 's' }}</small><b>{% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}</b></div>
 <div class="slip-two">
-<div><h3>Ship to</h3><p><b>Tek Media Group</b><br>ATTN: Work Order {% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}<br>711 South Victory Blvd.<br>Burbank CA, 91502<br>(818) 244-4440</p></div>
-<div><h3>From</h3><p><b>{{ form.firstname }} {{ form.lastname }}</b>{% if form.business_name %}<br>{{ form.business_name }}{% endif %}{% if form.address %}<br>{{ form.address }}{% endif %}{% if form.city or form.state or form.zip %}<br>{{ form.city }}{{ ', ' if form.city and form.state }}{{ form.state }} {{ form.zip }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p></div>
+<div><h3>{{ "Ship to" if service_request == "Shipping" else "Deliver to" }}</h3><p><b>Tek Media Group</b><br>ATTN: Work Order {% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}<br>711 South Victory Blvd.<br>Burbank CA, 91502<br>(818) 244-4440</p></div>
+<div><h3>{{ "From" if service_request == "Shipping" else "Pickup from" }}</h3><p><b>{{ form.firstname }} {{ form.lastname }}</b>{% if form.business_name %}<br>{{ form.business_name }}{% endif %}{% if form.address %}<br>{{ form.address }}{% endif %}{% if form.city or form.state or form.zip %}<br>{{ form.city }}{{ ', ' if form.city and form.state }}{{ form.state }} {{ form.zip }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p></div>
 </div>
-<h3>Equipment in this box</h3>
+<h3>Equipment</h3>
 <table class="wo-t">
 <thead><tr><th>Work order</th><th>Equipment</th><th>Serial number</th><th>Issue</th></tr></thead>
 <tbody>{% for it in items %}<tr><td data-l="Work order"><b>#{{ numbers[loop.index0] }}</b></td><td data-l="Equipment">{{ it.brand }} {{ it.model }}<br><small>{{ it.type }}</small></td><td data-l="Serial number">{{ it.serial or 'Not given' }}</td><td data-l="Issue">{{ it.issue }}</td></tr>{% endfor %}</tbody>
