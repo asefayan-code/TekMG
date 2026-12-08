@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+{% macro tbl(heads, rows) %}<div class="rl-t"><table><thead><tr>{% for h in heads %}<th>{{ h }}</th>{% endfor %}</tr></thead><tbody>{% for r in rows %}<tr>{% for c in r %}<td data-l="{{ heads[loop.index0] }}">{{ (c or "&mdash;")|safe }}</td>{% endfor %}</tr>{% endfor %}</tbody></table></div>{% endmacro %}
+{% set faqs = [
+ ("Why is my DSMC2 PL mount not showing /i lens data?", "Most commonly caused by dirty /i data contacts. Clean the gold contacts on both the lens and mount with isopropyl alcohol. If that doesn't work, the contact pins may be damaged or the internal PCB may have failed."),
+ ("My Komodo RF mount lens is intermittent - what's wrong?", "This typically indicates dirty or worn RF contacts, or a misaligned mount. We can clean the contacts, replace the contact PCB, or realign the mount to factory specifications."),
+ ("What is flange depth calibration and why is it important for RED cameras?", "Flange depth ensures your lens focuses accurately at infinity. This is critical for RED Pro Primes on DSMC2 bodies and V-Raptor PL mounts for full-frame sharpness."),
+ ("Why is my RED zoom stiff at certain zoom positions?", "This indicates cam follower wear. RED zoom lenses use cam followers that develop flat spots over time. Replace all followers for smooth operation."),
+ ("Do you service Canon EF lenses used on DSMC2 cameras?", "Yes, we service Canon EF lenses used on DSMC2 bodies including aperture motor repair, autofocus service, and communication PCB repair."),
+ ("Can you calibrate V-Raptor PL mounts for full-frame lenses?", "Yes, we perform precision flange depth calibration for V-Raptor 8K VV PL mounts to ensure sharp infinity focus with full-frame lenses."),
+ ("Do you warranty your work?", "Yes, 6-month warranty on all RED lens and mount repairs."),
+ ("How much does repair cost?", "We provide a free estimate after inspection.")
+] %}
+{% block title %}RED Cinema Lens Repair | DSMC2, Komodo, V-Raptor Mounts | Nationwide | Tek Media Group{% endblock %}
+{% block desc %}RED cinema lens repair by Tek Media Group: RED Pro Primes, RED zooms, DSMC2, Komodo RF and V-Raptor PL mounts. 35 years of experience. Free estimates. Nationwide service.{% endblock %}
+{% block canon %}/red-lens-repair{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+{"@type":"Service","name":"RED Cinema Lens Repair","serviceType":"Cinema lens repair","areaServed":"United States","url":"https://tekmg.com/red-lens-repair",
+ "provider":{"@type":"LocalBusiness","name":"Tek Media Group","url":"https://tekmg.com/","telephone":"+1-818-244-4440","address":{"@type":"PostalAddress","streetAddress":"711 South Victory Blvd","addressLocality":"Burbank","addressRegion":"CA","postalCode":"91502","addressCountry":"US"}}},
+{"@type":"FAQPage","mainEntity":[{% for q, a in faqs %}{"@type":"Question","name":{{ q|tojson }},"acceptedAnswer":{"@type":"Answer","text":{{ a|tojson }}}}{{ "," if not loop.last }}{% endfor %}]},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tekmg.com/"},{"@type":"ListItem","position":2,"name":"Lens Repair","item":"https://tekmg.com/lens-repair"},{"@type":"ListItem","position":3,"name":"RED Cinema Lens Repair","item":"https://tekmg.com/red-lens-repair"}]}
+]}
+</script>
+<style>
+.rl{max-width:900px;margin:0 auto;padding:16px 14px 30px;line-height:1.55;color:#333}
+.rl-crumbs{font-size:.85rem;color:#555;margin:0 0 10px}.rl-crumbs a{color:#0f62ac;text-decoration:none}
+.rl h1{font-size:1.5rem;color:#0f3d62;margin:0 0 6px;line-height:1.25}
+.rl h2{font-size:1.15rem;color:#0f3d62;margin:26px 0 8px;scroll-margin-top:90px}
+.rl h3{font-size:1rem;color:#0f3d62;margin:18px 0 6px}
+.rl p{margin:0 0 12px}.rl ul{margin:0 0 12px;padding-left:20px}.rl li{margin:0 0 6px}
+.rl-sub{color:#555;margin:0 0 4px}
+.rl-note{background:#fff8e6;border:1px solid #f0d58a;border-left:4px solid #b7791f;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.92rem;color:#4a3a10}
+.rl-tip{background:#eef5fb;border:1px solid #cfe0ef;border-left:4px solid #0f62ac;border-radius:10px;padding:12px 14px;margin:12px 0;font-size:.95rem}
+.rl-toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px;padding:0;list-style:none}
+.rl-toc a{display:inline-block;padding:9px 14px;border:1px solid #cfdbe7;border-radius:50px;color:#0f62ac;text-decoration:none;font-size:.9rem;background:#fff}
+.rl-t table{width:100%;border-collapse:collapse;font-size:.93rem;margin:0 0 12px}
+.rl-t thead{position:absolute;left:-9999px}
+.rl-t tr{display:block;border:1px solid #dfe6ee;border-radius:10px;margin:0 0 10px;background:#fff;padding:4px 12px}
+.rl-t td{display:block;padding:6px 0;border-bottom:1px solid #eef2f6}
+.rl-t td:last-child{border-bottom:0}
+.rl-t td:before{content:attr(data-l);display:block;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.03em;color:#0f62ac}
+.rl-step{border:1px solid #dfe6ee;border-radius:12px;padding:12px 14px;margin:0 0 10px;background:#fff}
+.rl-step h3{margin:0 0 6px}
+.rl-svc{display:grid;grid-template-columns:1fr;gap:10px;margin:0 0 12px}
+.rl-svc div{border:1px solid #dfe6ee;border-radius:12px;padding:12px 14px;background:#fff}
+.rl-svc b{display:block;color:#0f3d62;margin-bottom:3px}
+.rl-cta{background:#0f3d62;color:#fff;border-radius:14px;padding:18px 14px;text-align:center;margin:24px 0 8px}
+.rl-cta a{display:inline-block;margin:10px 4px 0;background:#15803d;color:#fff;text-decoration:none;font-weight:700;padding:13px 24px;border-radius:50px}
+.rl details{border:1px solid #dfe6ee;border-radius:10px;padding:0 14px;margin:0 0 8px;background:#fff}
+.rl summary{cursor:pointer;font-weight:700;color:#0f3d62;padding:13px 0}
+.rl details p{margin:0 0 13px}
+@media(min-width:760px){.rl h1{font-size:1.9rem}.rl-svc{grid-template-columns:1fr 1fr}
+.rl-t thead{position:static}.rl-t tr{display:table-row;border:0;padding:0;margin:0}
+.rl-t table{display:table}.rl-t tbody{display:table-row-group}
+.rl-t th{text-align:left;background:#f1f5f9;color:#0f3d62;padding:9px;border:1px solid #dfe6ee}
+.rl-t td{display:table-cell;padding:9px;border:1px solid #dfe6ee!important;vertical-align:top}.rl-t td:before{display:none}}
+</style>
+{% endblock %}
+{% block content %}
+<article class="rl">
+<nav class="rl-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; <a href="/lens-repair">Lens Repair</a> &rsaquo; RED Cinema Lens Repair</nav>
+<h1>RED Cinema Lens Repair &amp; Service</h1>
+<p class="rl-sub"><b>RED Pro Primes &bull; RED Zooms &bull; DSMC2 &bull; Komodo &bull; V-Raptor</b></p>
+<p class="rl-sub">By Tek Media Group &ndash; Nationwide Service Since 1991</p>
+<p>Our team of experienced optical engineers understands the deep working of RED cinema lenses. With 35 years of experience specializing in RED Pro Primes, RED zoom lenses, DSMC2 mount systems, Komodo RF mount, and V-Raptor PL optics &ndash; we bring unparalleled expertise to every repair. From RED One to Komodo and V-Raptor, we service the full range of RED lens systems used in high-end digital cinema production.</p>
+<div class="rl-note"><b>Technical disclaimer:</b> Information based on 35 years experience. Only qualified optical engineers should perform internal service. Part numbers are for reference and may vary by serial number. RED is a trademark of RED Digital Cinema.</div>
+<div class="rl-note"><b>Important:</b> RED cinema lenses and mount systems are precision instruments. Common issues include: electronic communication errors with DSMC2 bodies, focus backlash, zoom binding, drop damage, optical decentering, and RF/PL mount alignment problems.</div>
+<ul class="rl-toc"><li><a href="#models">Models</a></li><li><a href="#flow">Troubleshooting</a></li><li><a href="#parts">Parts</a></li><li><a href="#fail">Failures</a></li><li><a href="#services">Services</a></li><li><a href="#ship">Shipping</a></li><li><a href="#faq">Questions</a></li></ul>
+
+<h2 id="models">Complete RED Lens Lineup &ndash; Models We Service</h2>
+<h3>RED Pro Primes (PL Mount &ndash; S35)</h3>
+{{ tbl(["Model","Focal Length","Aperture","Format","Series"], [
+["RED Pro Prime 18mm","18mm","T1.8","S35","RED Pro Prime"],["RED Pro Prime 25mm","25mm","T1.8","S35","RED Pro Prime"],["RED Pro Prime 35mm","35mm","T1.8","S35","RED Pro Prime"],["RED Pro Prime 50mm","50mm","T1.8","S35","RED Pro Prime"],["RED Pro Prime 85mm","85mm","T1.8","S35","RED Pro Prime"],["RED Pro Prime 100mm","100mm","T1.8","S35","RED Pro Prime"]]) }}
+<h3>RED Zoom Lenses (PL Mount)</h3>
+{{ tbl(["Model","Focal Range","Aperture","Zoom Ratio","Format"], [
+["RED 17-50mm T2.9","17-50mm","T2.9","3x","S35"],["RED 18-85mm T2.9","18-85mm","T2.9","4.7x","S35"],["RED 30-105mm T2.8","30-105mm","T2.8","3.5x","S35"],["RED 50-150mm T2.8","50-150mm","T2.8","3x","S35"],["RED 70-200mm T2.9","70-200mm","T2.9","2.9x","S35"]]) }}
+<h3>RED DSMC2 Mount Systems</h3>
+{{ tbl(["Mount Type","Compatible Cameras","Electronic Protocol","Common Issues"], [
+["DSMC2 PL Mount","RED Epic-W, Scarlet-W, Raven","LDS / Cooke / /i","Communication errors, loose mount"],["DSMC2 Canon EF Mount","RED Epic-W, Scarlet-W, Raven","Canon electronic protocol","AF not working, aperture errors"],["DSMC2 Nikon F Mount","RED Epic-W, Scarlet-W, Raven","Nikon electronic protocol","Communication failures"],["DSMC2 Leica M Mount","RED Epic-W, Scarlet-W","Manual focus only","Flange depth issues"]]) }}
+<h3>RED Komodo / V-Raptor Mounts</h3>
+{{ tbl(["Mount Type","Compatible Cameras","Format","Electronic Protocol"], [
+["Komodo RF Mount","RED Komodo 6K","S35","Canon RF electronic protocol"],["V-Raptor PL Mount","RED V-Raptor 8K VV","Full Frame / VV","LDS / Cooke / /i with electronic contacts"],["V-Raptor RF Mount","RED V-Raptor 8K VV","Full Frame / VV","Canon RF electronic protocol"]]) }}
+<h3>RED Electronic Lens Accessories</h3>
+{{ tbl(["Component","Compatible Models","Description"], [
+["RED /i Data Contacts","DSMC2 PL mounts","Electronic lens data communication"],["RED Lens Control Cable","DSMC2 cameras","Connects lens to camera body"],["RED Mount Adapter","DSMC2 to PL/EF","Mount conversion adapter"]]) }}
+<div class="rl-tip"><b>RED expertise:</b> From RED Pro Primes used on Epic-W cameras to the latest Komodo RF and V-Raptor PL systems, we service the complete RED lens lineup. Our team understands the specific electronic protocols including /i data communication and Canon/Nikon electronic lens control.</div>
+
+<h2 id="flow">Complete Troubleshooting Flowchart &ndash; RED Cinema Lenses</h2>
+<p>RED Pro Primes &bull; Zooms &bull; DSMC2 &bull; Komodo &bull; V-Raptor. <b>Start: lens issue detected.</b></p>
+<div class="rl-step"><h3>1. Electronic communication</h3><p>Does the lens communicate? Is /i data visible?</p><p><b>Yes</b> &rarr; Proceed to step 2.<br><b>No</b> &rarr; Check mount contacts, pins.</p><p>Common electronic issues:</p><ul><li>Dirty /i contacts</li><li>Bent PL mount pins</li><li>RF contact damage</li><li>Mount PCB failure</li></ul></div>
+<div class="rl-step"><h3>2. Mechanical check</h3><p>Are manual focus and zoom smooth?</p><p><b>Yes</b> &rarr; Proceed to step 3.<br><b>No</b> &rarr; Check backlash, binding, drag.</p><p>Common mechanical issues:</p><ul><li>Dry lubricant (zooms)</li><li>Worn cam followers</li><li>Damaged helicoid</li><li>Bent zoom barrel</li></ul></div>
+<div class="rl-step"><h3>3. Optical quality test</h3><p>Sharpness at all focal lengths and apertures.</p><p><b>Sharp</b> &rarr; Step 4.<br><b>Soft / issue</b> &rarr; See the optical failure list below.</p><ul><li>Soft corners &ndash; Decentered element</li><li>Low contrast &ndash; Internal haze</li><li>Chromatic aberration &ndash; Element separation</li><li>Flare / ghost &ndash; Coating damage</li><li>Back focus off &ndash; Calibration error</li></ul></div>
+<div class="rl-step"><h3>4. Mount system check</h3><p>Is the PL / RF / EF mount secure? Is flange depth correct?</p><p><b>OK</b> &rarr; Step 5.<br><b>Issue</b> &rarr; Mount repair, flange shim.</p></div>
+<div class="rl-step"><h3>5. Electronic lens check (Canon EF / RF lenses only)</h3><p>Is autofocus working? Is aperture control working?</p><p><b>OK</b> &rarr; Step 6.<br><b>Issue</b> &rarr; Motor/PCB fail, contact repair.</p></div>
+<div class="rl-step"><h3>6. Back focus / flange calibration</h3><p>Calibration check. Is it sharp at infinity?</p><p><b>Yes</b> &rarr; Lens OK, functioning.<br><b>No</b> &rarr; Needs flange focus calibration.</p></div>
+<p><b>Contact Tek Media Group for service.</b></p>
+<div class="rl-tip"><b>Troubleshooting tips:</b> For DSMC2 PL mounts, always clean /i data contacts first. For Komodo RF mount, check for firmware updates. For RED Pro Primes, back focus calibration is critical for sharp infinity focus.</div>
+
+<h2 id="parts">Main Parts &amp; Part Numbers &ndash; RED Lens Series</h2>
+{{ tbl(["Component","Part Number","Compatible Models","Description","Common Failure"], [
+["RED Pro Prime Focus Module","RED-7740-000","RED Pro Primes 18-100mm","Focus helical assembly","Focus backlash, stiffness"],
+["RED Pro Prime Iris Module","RED-7741-000","RED Pro Primes","Iris blade assembly","Sticking blades, oil contamination"],
+["DSMC2 PL Mount /i PCB","RED-7710-000","DSMC2 PL mounts","/i data control board","No lens data, communication errors"],
+["DSMC2 EF Mount PCB","RED-7711-000","DSMC2 EF mounts","Canon electronic control board","Aperture not working, AF failure"],
+["Komodo RF Mount Assembly","RED-7915-001","RED Komodo 6K","RF mount with contacts","Mount alignment, contact issues"],
+["V-Raptor PL Mount","RED-7920-000","RED V-Raptor 8K VV","PL mount with /i electronics","Flange depth error, loose fit"],
+["RED Zoom Cam Follower Set","RED-7730-000","RED 17-50, 18-85, 50-150","Set of cam followers","Zoom binding, backlash"],
+["RED Zoom Focus Helicoid","RED-7731-000","RED zoom lenses","Focus helicoid assembly","Rough focus, backlash"],
+["RED Zoom Barrel Assembly","RED-7732-000","RED 18-85mm, 50-150mm","Zoom barrel with cams","Zoom binding, play"],
+["RED /i Data Contact Set","RED-7810-000","DSMC2 PL mounts","/i communication pins","Broken pins, corrosion"],
+["DSMC2 Mount Adapter","RED-7820-000","DSMC2 bodies","PL to EF adapter","Mount play, alignment"],
+["RED Lens Control Cable","RED-7830-000","DSMC2 cameras","Electronic lens control cable","Broken wires, intermittent connection"],
+["Komodo RF Contact PCB","RED-7840-001","RED Komodo 6K","RF electronic contact board","Lens not recognized"]]) }}
+<div class="rl-tip"><b>Note:</b> DSMC2 mount systems require specialized electronic testing equipment for /i data communication. Komodo RF mounts need precise alignment for optimal performance. V-Raptor PL mounts require full-frame flange depth calibration.</div>
+
+<h2 id="fail">Common Wear &amp; Tear Failures &ndash; Detailed Analysis</h2>
+<h3>1. Mount System &amp; Electronic Issues (35% of repairs)</h3>
+{{ tbl(["Component","Failure Mode","Symptoms","Solution","Affected Models"], [
+["DSMC2 PL Mount /i Contacts","Dirty or damaged pins","No lens data, &quot;NO LENS&quot; error","Clean or replace contact set","DSMC2 PL mounts"],
+["DSMC2 EF Mount Electronics","PCB failure, firmware corruption","Aperture not responding, AF issues","Replace PCB, reflash firmware","DSMC2 EF mounts"],
+["Komodo RF Contacts","Worn or misaligned contacts","Lens intermittent, not recognized","Replace contact PCB, realign","RED Komodo 6K"],
+["V-Raptor PL Flange","Incorrect shimming, loose mount","Soft infinity focus, mount play","Recalibrate flange depth","V-Raptor 8K VV"],
+["Mount Adapter Play","Worn locking mechanism","","",""]]) }}
+<h3>2. RED Pro Prime Issues (30% of repairs)</h3>
+{{ tbl(["Issue","Cause","Symptoms","Solution","Affected Models"], [
+["Focus Backlash","Worn helicoid, dry lubricant","Focus ring play, inaccurate marks","Clean, relubricate or replace helicoid","All RED Pro Primes"],
+["Soft Image at T1.8","Decentered element","Uneven sharpness, soft corners","Recenter optical element","All RED Pro Primes"],
+["Iris Sticking","Oil contamination, bent blades","Iris not closing smoothly","Clean or replace iris assembly","All RED Pro Primes"],
+["Flange Depth Error","Incorrect shimming","Focus issues at infinity","Recalibrate flange depth","All PL mount primes"]]) }}
+<h3>3. RED Zoom Lens Issues (25% of repairs)</h3>
+{{ tbl(["Issue","Cause","Symptoms","Solution","Affected Models"], [
+["Zoom Binding","Worn cam followers, dry lubricant","Zoom stiff at specific focal lengths","Replace followers, relubricate","RED 17-50, 18-85, 50-150"],
+["Focus Breathing","Worn focus cam","Focus shift when zooming","Replace focus cam assembly","RED 18-85mm, 50-150mm"],
+["Zoom Barrel Play","Worn zoom mechanism","Zoom ring wobble, inaccurate marks","Replace zoom barrel assembly","All RED zooms"],
+["Soft Corners at Wide","Decentered front element","Sharp center, soft edges","Recenter element, collimation","RED 17-50mm, 18-85mm"]]) }}
+<h3>4. Electronic Lens Issues (10% of repairs)</h3>
+{{ tbl(["Issue","Cause","Symptoms","Solution","Affected Models"], [
+["Aperture Not Responding","Iris motor failure, PCB issue","Cannot change f-stop","Replace iris motor or PCB","Canon EF lenses on DSMC2"],
+["AF Not Working","Autofocus motor failure","No autofocus response","Replace AF motor","Canon EF lenses on DSMC2"],
+["Lens Not Recognized","Firmware corruption, contact issue","Camera shows &quot;F--&quot; or no aperture","Update firmware, clean contacts","All electronic lenses"]]) }}
+<div class="rl-tip"><b>Our solution:</b> Genuine RED-compatible parts and OEM-spec components. Electronic repairs include firmware updates where applicable.</div>
+
+<h2 id="services">Repair Services We Offer &ndash; RED Cinema Lenses &amp; Mounts</h2>
+<div class="rl-svc">
+{% for t, d in [("Diagnostic &amp; Evaluation","Complete assessment, electronic testing, /i data verification, optical bench testing"),("Drop Damage Assessment &amp; Repair","Impact repair, optical realignment, barrel straightening, mount repair"),("Optical Alignment &amp; Collimation","Precision optical centering, element reseating, back focus calibration"),("Focus &amp; Zoom Mechanism Service","Helix cleaning, cam follower replacement, backlash adjustment"),("DSMC2 Mount Electronics Repair","/i data contact repair, EF mount PCB service, mount calibration"),("Komodo RF Mount Service","Contact cleaning/replacement, mount alignment, flange depth calibration"),("V-Raptor PL Mount Service","Full-frame flange depth calibration, mount repair, /i electronics service"),("RED Pro Prime Service","Focus helicoid service, iris repair, optical centering, flange calibration"),("RED Zoom Lens Service","Zoom mechanism overhaul, cam follower replacement, optical collimation"),("Lens Element Cleaning","Internal haze removal, fungus treatment, coating restoration"),("Complete Full Restoration","All services + mount calibration + 6-month warranty")] %}<div><b>{{ t|safe }}</b>{{ d|safe }}</div>{% endfor %}
+</div>
+
+<h2 id="ship">Nationwide Service &ndash; Shipping Information</h2>
+<p><b>How to ship:</b> Hard case with custom foam padding. Mark &ldquo;FRAGILE - CINEMA LENS - OPTICAL INSTRUMENT&rdquo;. Use FedEx/UPS with full insurance. Email <a href="mailto:as@tekmg.com">as@tekmg.com</a> for prepaid label.</p>
+
+<h2 id="faq">Frequently Asked Questions &ndash; RED Cinema Lenses</h2>
+{% for q, a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}
+<div class="rl-cta"><b>Free estimates. Nationwide service.</b><br><a href="/start-ticket">Start a New Service Ticket</a></div>
+</article>
+{% endblock %}

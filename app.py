@@ -131,6 +131,7 @@ PAGES = {
     "contact": "contact.html",
     "accessibility": "accessibility.html",
     "lens-repair": "lens-repair.html",
+    "red-lens-repair": "red-lens-repair.html",
     "camera-repair": "camera-repair.html",
     "projector-repair": "projector-repair.html",
     "monitor-repair": "monitor-repair.html",
