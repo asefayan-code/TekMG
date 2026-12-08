@@ -5,7 +5,7 @@ import urllib.parse
 
 from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS, LENS_REDIRECTS
 from monitordata import MONITOR_RETIRED, PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
-from fujinonbulletins import BULLETINS
+from fujinonbulletins import BULLETINS, get_bulletin
 from modelinfo import LENS_FACTS, LENS_FACTS_SOURCE, lens_info, monitor_info
 from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, DECK_BRANDS,
                         DECK_BRAND_NAMES, DECK_MODEL_COUNT)
@@ -96,7 +96,7 @@ def lens_model(brand, slug):
     next_m = models[i + 1] if i + 1 < len(models) else None
     return render_template(
         "lens-model.html", b=b, m=model, prev_m=prev_m, next_m=next_m,
-        info=lens_info(b["slug"], model), bull=BULLETINS.get(model["slug"]), facts=LENS_FACTS.get(model["slug"]), facts_source=LENS_FACTS_SOURCE,
+        info=lens_info(b["slug"], model), bull=get_bulletin(model["slug"], {x["slug"]: x["name"] for x in FUJINON_MODELS}), facts=LENS_FACTS.get(model["slug"]), facts_source=LENS_FACTS_SOURCE,
         flow=lens_flow(b["slug"], model),
     )
 

@@ -96,6 +96,7 @@
 </details>
 {% endfor %}{% if bull.stop %}<div class="bl-stop"><strong>When to stop and send it in</strong><ul>{% for x in bull.stop %}<li>{{ x }}</li>{% endfor %}</ul></div>
 {% endif %}<p class="mi-src">Source: {{ bull.source }}</p>
+{% if bull.family %}<p class="mi-src">Same notes apply to: {% for s, n in bull.family %}<a href="/lens-repair/{{ b.slug }}/{{ s }}#bulletins">{{ n }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
 <p><a href="/start-ticket?model={{ m.name|urlencode }}">Start a free estimate for the {{ m.name }} &rarr;</a></p>
 </div>
 {% endif %}

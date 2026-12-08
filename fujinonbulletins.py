@@ -79,3 +79,42 @@ BULLETINS = {
         "image": ("/images/lens/lens-repair-work-environment.jpg", "Broadcast lens being serviced in the Tek Media Group clean room"),
     },
 }
+
+
+# Very similar models share one set of notes. The notes come from the Fujifilm
+# document of the "base" model; each member page says so and links to the others.
+FAMILIES = {
+    "xa-besm-field": {
+        "name": "XA-series BESM field lenses",
+        "base": "fujinon-xa99x8-4besm",
+        "members": {
+            "fujinon-xa99x8-4besm": None,
+            "fujinon-xa101x8-9besm": ("/images/lens/box-eng-lens-repair-upside.png", "Fujinon field lens on the bench at Tek Media Group"),
+            "fujinon-xa88x8-8besm": ("/images/lens/professional-camera-lens-repair.jpg", "Professional broadcast lens repair at Tek Media Group"),
+            "fujinon-xa66x9-3besm": ("/images/lens/lens-servo-repair.webp", "Fujinon lens servo repair at Tek Media Group"),
+        },
+    },
+}
+
+
+def get_bulletin(slug, names):
+    """Own entry first; otherwise the shared family entry. names: slug -> model name."""
+    if slug in BULLETINS:
+        own = dict(BULLETINS[slug])
+        for fam in FAMILIES.values():
+            if slug in fam["members"]:
+                own["family"] = [(s, names.get(s, s)) for s in fam["members"] if s != slug]
+        return own
+    for fam in FAMILIES.values():
+        if slug in fam["members"]:
+            base = dict(BULLETINS[fam["base"]])
+            base_name = names.get(fam["base"], fam["base"])
+            me = names.get(slug, slug)
+            base["intro"] = (f"We found no Fujifilm service notice for the {me}. It is in the same family as the "
+                             f"{base_name}, so it shares these notes, which come from Fujifilm's operation manual "
+                             f"for the {base_name}. Settings and values on your lens can differ, so check its own label and manual.")
+            base["source"] = f"Fujifilm operation manual for the {base_name} (asset.fujifilm.com), shared across the {fam['name']} below."
+            base["image"] = fam["members"][slug] or base.get("image")
+            base["family"] = [(s, names.get(s, s)) for s in fam["members"] if s != slug]
+            return base
+    return None
