@@ -124,7 +124,8 @@ DONE = ("resolved", "invoiced", "closed", "completed", "picked up", "shipped", "
 def needs_approval(status):
     """True when the ticket is waiting on the customer to approve the estimate."""
     st = (status or "").lower()
-    return "approval" in st or "awaiting approv" in st or "waiting for approv" in st
+    return ("estimate proposed" in st or "approval" in st or "awaiting approv" in st
+            or "waiting for approv" in st)
 
 
 def is_done(status):
@@ -149,17 +150,49 @@ def find_by_name(last, first):
 
 
 def _ticket(t):
-    return {"number": t.get("number"), "subject": (t.get("subject") or "").strip(),
+    return {"id": t.get("id"), "number": t.get("number"), "subject": (t.get("subject") or "").strip(),
             "status": (t.get("status") or "").strip(),
             "approve": needs_approval(t.get("status")),
             "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
             "_sort": t.get("created_at") or ""}
 
 
+def estimate_for(ticket_id):
+    """Newest estimate on this ticket that is not declined: {"id", "total"} or None."""
+    try:
+        rows = _get("estimates", ticket_id=ticket_id).get("estimates") or []
+    except Exception:
+        return None
+    rows = [e for e in rows if e.get("ticket_id") == ticket_id and (e.get("status") or "").lower() != "declined"]
+    if not rows:
+        return None
+    rows.sort(key=lambda e: e.get("created_at") or "", reverse=True)
+    try:
+        total = "%.2f" % float(rows[0].get("total"))
+    except (TypeError, ValueError):
+        return None
+    return {"id": rows[0].get("id"), "total": total}
+
+
+def approve_estimate(ticket, est):
+    """Mark the estimate Approved in RepairShopr and leave a note on the ticket."""
+    _call("PUT", "estimates/%s" % est["id"], body={"status": "Approved"})
+    _post("tickets/%s/comment" % ticket["id"], {
+        "subject": "Estimate approved online",
+        "body": "Customer approved estimate of $%s for work order #%s on the website." % (est["total"], ticket["number"]),
+        "hidden": True, "do_not_email": True})
+
+
 def _split(tickets):
     tickets.sort(key=lambda t: t["_sort"], reverse=True)
-    return {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
-            "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+    res = {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
+           "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+    for t in res["open"]:
+        if t.get("approve") and t.get("id"):
+            est = estimate_for(t["id"])
+            t["est_id"] = est["id"] if est else None
+            t["amount"] = est["total"] if est else ""
+    return res
 
 
 def lookup_number(number, phone):

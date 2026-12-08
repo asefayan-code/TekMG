@@ -752,7 +752,7 @@ def ticket_status():
     """Customer ticket lookup: first name, last name and phone number, answered from RepairShopr."""
     if not ticketlookup.api_key():
         return redirect(ticketlookup.OLD_LOOKUP, code=302)
-    ctx = {"tickets": None, "error": "", "last": "", "first": "", "phone": "",
+    ctx = {"tickets": None, "error": "", "last": "", "first": "", "phone": "", "number": "", "notice": "",
            "approve_url": ticketlookup.OLD_LOOKUP}
     if request.method == "POST":
         last = " ".join((request.form.get("last_name") or "").split())[:60]
@@ -775,6 +775,36 @@ def ticket_status():
             except Exception:
                 app.logger.exception("ticket lookup failed")
                 ctx["error"] = "The lookup is not available right now. Try again in a few minutes or call us."
+    resp = app.make_response(render_template("ticket-status.html", **ctx))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/ticket-approve", methods=["POST"])
+def ticket_approve():
+    """Customer approves a proposed estimate; name and phone are checked again first."""
+    last = " ".join((request.form.get("last_name") or "").split())[:60]
+    first = " ".join((request.form.get("first_name") or "").split())[:60]
+    phone = (request.form.get("phone") or "").strip()[:20]
+    number = "".join(ch for ch in (request.form.get("ticket") or "") if ch.isdigit())[:12]
+    ctx = {"tickets": None, "error": "", "notice": "", "last": last, "first": first, "phone": phone,
+           "number": "", "approve_url": ticketlookup.OLD_LOOKUP}
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    try:
+        if not (last and first and number) or not ticketlookup.digits(phone) or not ticketlookup.allowed(ip):
+            ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
+        else:
+            found = ticketlookup.lookup(last, first, phone)
+            t = next((x for x in (found or {"open": []})["open"] if str(x["number"]) == number and x.get("approve")), None)
+            if not t or not t.get("est_id") or not t.get("amount"):
+                ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
+            else:
+                ticketlookup.approve_estimate(t, {"id": t["est_id"], "total": t["amount"]})
+                ctx["notice"] = "Thank you. Your estimate for work order #%s ($%s) is approved." % (t["number"], t["amount"])
+                ctx["tickets"] = ticketlookup.lookup(last, first, phone)
+    except Exception:
+        app.logger.exception("ticket approval failed")
+        ctx["error"] = "We could not record your approval. Call us at (818) 244-4440."
     resp = app.make_response(render_template("ticket-status.html", **ctx))
     resp.headers["Cache-Control"] = "no-store"
     return resp
