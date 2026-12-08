@@ -752,25 +752,28 @@ def ticket_status():
     """Customer ticket lookup: last + first name, or a work order number, answered from RepairShopr."""
     if not ticketlookup.api_key():
         return redirect(ticketlookup.OLD_LOOKUP, code=302)
-    ctx = {"tickets": None, "error": "", "last": "", "first": "", "number": "",
+    ctx = {"tickets": None, "error": "", "last": "", "first": "", "number": "", "phone": "",
            "approve_url": ticketlookup.OLD_LOOKUP}
     if request.method == "POST":
         last = " ".join((request.form.get("last_name") or "").split())[:60]
         first = " ".join((request.form.get("first_name") or "").split())[:60]
         number = " ".join((request.form.get("work_order") or "").split())[:20]
-        ctx.update(last=last, first=first, number=number)
+        phone = (request.form.get("phone") or "").strip()[:20]
+        ctx.update(last=last, first=first, number=number, phone=phone)
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         digits_only = "".join(ch for ch in number if ch.isdigit())
         if not digits_only and not (last and first):
             ctx["error"] = "Enter your last and first name, or your work order number."
+        elif not ticketlookup.digits(phone):
+            ctx["error"] = "Enter your full 10-digit phone number."
         elif not ticketlookup.allowed(ip):
             ctx["error"] = "Too many tries. Wait a few minutes and try again."
         else:
             try:
-                found = ticketlookup.lookup_number(number) if digits_only else ticketlookup.lookup(last, first)
+                found = ticketlookup.lookup_number(number, phone) if digits_only else ticketlookup.lookup(last, first, phone)
                 if found is None:
-                    ctx["error"] = ("No match. Use the name you gave us when you opened the ticket, "
-                                    "or your work order number, or call us.")
+                    ctx["error"] = ("No match. Use the name or work order number and the phone number you gave us "
+                                    "when you opened the ticket, or call us.")
                 else:
                     ctx["tickets"] = found
             except Exception:

@@ -162,22 +162,30 @@ def _split(tickets):
             "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
 
 
-def lookup_number(number):
+def lookup_number(number, phone):
     """Return the one ticket with this work order number, or None."""
     n = re.sub(r"\D", "", number or "")
     if not n:
         return None
     rows = _get("tickets", number=n).get("tickets") or []
     rows = [t for t in rows if str(t.get("number")) == n]
+    if rows:
+        try:
+            cust = _get("customers/%s" % rows[0].get("customer_id"))
+            cust = cust.get("customer") or cust
+        except Exception:
+            return None
+        if digits(phone) not in _phones(cust):
+            return None
     return _split([_ticket(t) for t in rows[:1]]) if rows else None
 
 
-def lookup(last, first):
+def lookup(last, first, phone):
     """Return {"open": [...], "done": [...]} (newest first) or None when nothing matches.
 
     A customer can have several items in the shop, so every open ticket is listed;
     finished tickets are limited to the most recent few."""
-    customers = find_by_name(last, first)
+    customers = [c for c in find_by_name(last, first) if digits(phone) in _phones(c)]
     if not customers:
         return None
     seen, tickets = set(), []
