@@ -57,6 +57,21 @@
 .st-svc{display:flex;flex-wrap:wrap;gap:4px 28px}.st-svc legend{flex-basis:100%}.st-svc .st-ck{margin:0 0 12px!important}
 .st-note{font-size:.85rem;color:#555;margin:10px 0 0;text-align:center}
 @media(min-width:700px){.st-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:stretch}.st-grid{grid-template-columns:1fr 1fr}.st-wide{grid-column:1/-1}.st-3{grid-template-columns:2fr 1fr 1fr}}
+
+.ship{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:18px 16px;margin:16px 0 0}
+.ship h2{font-size:1.15rem;color:#0f3d62;margin:0 0 8px}
+.ship ol{margin:0 0 10px;padding-left:22px;color:#333}.ship li{margin:0 0 6px}
+.slip{background:#fff;border:2px dashed #0f3d62;border-radius:14px;padding:18px 16px;margin:16px 0 0}
+.slip-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #0f3d62;padding-bottom:10px;margin-bottom:12px;font-weight:700;color:#0f3d62;text-align:right}
+.slip-top span{font-weight:400;color:#555;font-size:.9rem}
+.slip-wo{border:3px solid #111;border-radius:10px;padding:10px 14px;margin:0 0 12px;text-align:center}
+.slip-wo small{display:block;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#333}
+.slip-wo b{display:block;font-size:2.2rem;line-height:1.2;color:#111}
+.slip h3{font-size:.95rem;color:#0f3d62;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.slip p{margin:0 0 6px;color:#222}
+.slip-note{font-size:.9rem;color:#444;margin-top:12px!important}
+@media(min-width:700px){.slip-two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.ship,.slip{padding:22px 26px}}
+@media print{.ship{border:0;padding:0}.slip{page-break-before:always;break-before:page;border:2px dashed #000}.slip-wo{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.print-slip .st>*:not(.slip){display:none!important}body.print-slip .slip{page-break-before:avoid;break-before:avoid}}
 </style>{% endblock %}
 {% block content %}
 <div class="st">
@@ -80,7 +95,7 @@
 <div><h2>Your information</h2><p>{{ form.firstname }} {{ form.lastname }}{% if form.business_name %}<br>{{ form.business_name }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p>
 <p>We will contact you by {{ contact|join(' and ') }}.</p></div>
 <div><h2>What to do next</h2>
-{% if service_request == 'Shipping' %}<p>Ship your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Put a copy of this page in the box, or write your work order number on it.</p>
+{% if service_request == 'Shipping' %}<p>Ship your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and put it in the box with your equipment.</p>
 {% elif service_request == 'Walk-in' %}<p>Bring your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p>Mon-Fri: 8:30 AM &ndash; 5:00 PM<br>Sat-Sun-Holidays: By appointment only</p><p>Bring this page or your work order number.</p>
 {% else %}<p>We will contact you to set up your pickup.</p><p>Keep this page with your equipment for the driver.</p>{% endif %}
 </div>
@@ -90,6 +105,29 @@
 <p class="wo-foot">Tek Media Group &middot; 711 South Victory Blvd., Burbank CA, 91502 &middot; (818) 244-4440 &middot; as@tekmg.com</p>
 <div class="wo-actions"><button type="button" onclick="window.print()">Print this page</button><a href="/ticket-status">Check on Your Repair Status</a></div>
 </div>
+{% if service_request == 'Shipping' %}
+<div class="ship">
+<h2>Shipping instructions</h2>
+<ol>{% for step in ship_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+<p><b>Ship to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>
+</div>
+<div class="slip" id="packingSlip">
+<div class="slip-top"><img src="/images/logo.png" alt="Tek Media Group" width="150"><div>PACKING SLIP &ndash; PUT INSIDE THE BOX<br><span>{{ today }}</span></div></div>
+<div class="slip-wo"><small>Work order number{{ '' if numbers|length == 1 else 's' }}</small><b>{% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}</b></div>
+<div class="slip-two">
+<div><h3>Ship to</h3><p><b>Tek Media Group</b><br>ATTN: Work Order {% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}<br>711 South Victory Blvd.<br>Burbank CA, 91502<br>(818) 244-4440</p></div>
+<div><h3>From</h3><p><b>{{ form.firstname }} {{ form.lastname }}</b>{% if form.business_name %}<br>{{ form.business_name }}{% endif %}{% if form.address %}<br>{{ form.address }}{% endif %}{% if form.city or form.state or form.zip %}<br>{{ form.city }}{{ ', ' if form.city and form.state }}{{ form.state }} {{ form.zip }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p></div>
+</div>
+<h3>Equipment in this box</h3>
+<table class="wo-t">
+<thead><tr><th>Work order</th><th>Equipment</th><th>Serial number</th><th>Issue</th></tr></thead>
+<tbody>{% for it in items %}<tr><td data-l="Work order"><b>#{{ numbers[loop.index0] }}</b></td><td data-l="Equipment">{{ it.brand }} {{ it.model }}<br><small>{{ it.type }}</small></td><td data-l="Serial number">{{ it.serial or 'Not given' }}</td><td data-l="Issue">{{ it.issue }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="slip-note">&#10003; Estimates are free. Questions? (818) 244-4440 &middot; as@tekmg.com</p>
+<div class="wo-actions"><button type="button" onclick="printSlip()">Print packing slip</button><a href="{{ mailto }}">Email me the slip and instructions</a></div>
+</div>
+<script>function printSlip(){document.body.classList.add('print-slip');window.onafterprint=function(){document.body.classList.remove('print-slip')};window.print();}</script>
+{% endif %}
 {% endif %}
 {% else %}
 <h1>Start a New Service Ticket</h1>
