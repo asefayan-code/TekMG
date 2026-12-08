@@ -465,12 +465,12 @@ def start_ticket():
                           "model": " ".join(m.split())[:80], "serial": " ".join(sn.split())[:60],
                           "issue": issue[:1500]})
         service = val("service_request", 30)
-        contact = [n for n, k in (("Email", "contact_email"), ("SMS", "contact_sms")) if f.get(k)]
+        contact = [n for n, k in (("Email", "contact_email"), ("SMS", "contact_sms"), ("Phone", "contact_phone")) if f.get(k)]
         box = False
         paybox = (bool(f.get("pay_box")) and boxpay.ready() and f.get("service_request") == "Shipping"
                   and any(i["type"] == "Bang & Olufsen" for i in items))
         ctx["paybox"] = paybox
-        ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact),
+        ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact, contact_phone="Phone" in contact),
                    items=items or [{}], service_request=service)
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # hidden field / hidden signed timer: only robots trip these
@@ -484,7 +484,7 @@ def start_ticket():
         elif service not in SERVICE_REQUESTS:
             ctx["error"] = "Choose Shipping, Pickup and delivery, or Walk-ins."
         elif not contact:
-            ctx["error"] = "Choose Email or SMS so we can contact you."
+            ctx["error"] = "Choose Email, SMS or Phone so we can contact you."
         elif not ticketlookup.allowed("new:" + ip, limit=4, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us."
         else:

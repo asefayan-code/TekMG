@@ -189,6 +189,7 @@
 <button type="button" class="st-add" id="stAdd">+ Add another item</button>
 <fieldset><legend>How we contact you</legend>
 <label class="st-ck"><input type="checkbox" name="contact_email" value="1"{% if not form or form.contact_email %} checked{% endif %}> Email</label>
+<label class="st-ck"><input type="checkbox" name="contact_phone" value="1"{% if form.contact_phone %} checked{% endif %}> Phone</label>
 </fieldset>
 <button type="submit" id="stGo">Start Service Ticket</button>
 </form>
