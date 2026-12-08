@@ -183,6 +183,26 @@ def approve_estimate(ticket, est):
         "hidden": True, "do_not_email": True})
 
 
+APPROVAL_HOOK = os.environ.get("APPROVAL_EMAIL_HOOK",
+                               "https://hooks.zapier.com/hooks/catch/4519318/bwOG7cVg8BTLQQgX/")
+
+
+def notify_approval(ticket, amount, customer, phone):
+    """Tell the shop (jt@ and as@tekmg.com, via Zapier) that a customer approved an estimate."""
+    import threading
+
+    def _go():
+        try:
+            data = json.dumps({"number": ticket.get("number"), "amount": amount, "customer": customer,
+                               "phone": phone, "subject": ticket.get("subject")}).encode("utf-8")
+            req = urllib.request.Request(APPROVAL_HOOK, data=data, method="POST", headers={
+                "Content-Type": "application/json", "User-Agent": "TekMediaGroup-Website/1.0"})
+            urllib.request.urlopen(req, timeout=15).read()
+        except Exception as e:
+            print("approval email hook failed: %s" % e)
+    threading.Thread(target=_go, daemon=True).start()
+
+
 def _split(tickets):
     tickets.sort(key=lambda t: t["_sort"], reverse=True)
     res = {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],

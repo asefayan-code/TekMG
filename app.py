@@ -800,6 +800,7 @@ def ticket_approve():
                 ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
             else:
                 ticketlookup.approve_estimate(t, {"id": t["est_id"], "total": t["amount"]})
+                ticketlookup.notify_approval(t, t["amount"], "%s %s" % (first, last), phone)
                 ctx["notice"] = "Thank you. Your estimate for work order #%s ($%s) is approved." % (t["number"], t["amount"])
                 ctx["tickets"] = ticketlookup.lookup(last, first, phone)
     except Exception:
