@@ -110,6 +110,7 @@
 <h2>Shipping instructions</h2>
 <ol>{% for step in ship_steps %}<li>{{ step }}</li>{% endfor %}</ol>
 <p><b>Ship to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>
+<p>You can print this page or email it to yourself.</p>
 </div>
 <div class="slip" id="packingSlip">
 <div class="slip-top"><img src="/images/logo.png" alt="Tek Media Group" width="150"><div>PACKING SLIP &ndash; PUT INSIDE THE BOX<br><span>{{ today }}</span></div></div>
@@ -124,7 +125,7 @@
 <tbody>{% for it in items %}<tr><td data-l="Work order"><b>#{{ numbers[loop.index0] }}</b></td><td data-l="Equipment">{{ it.brand }} {{ it.model }}<br><small>{{ it.type }}</small></td><td data-l="Serial number">{{ it.serial or 'Not given' }}</td><td data-l="Issue">{{ it.issue }}</td></tr>{% endfor %}</tbody>
 </table>
 <p class="slip-note">&#10003; Estimates are free. Questions? (818) 244-4440 &middot; as@tekmg.com</p>
-<div class="wo-actions"><button type="button" onclick="printSlip()">Print packing slip</button><a href="{{ mailto }}">Email me the slip and instructions</a></div>
+<div class="wo-actions"><button type="button" onclick="printSlip()">Print packing slip</button><a href="{{ mailto }}">Email it to myself</a></div>
 </div>
 <script>function printSlip(){document.body.classList.add('print-slip');window.onafterprint=function(){document.body.classList.remove('print-slip')};window.print();}</script>
 {% endif %}
