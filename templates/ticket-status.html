@@ -22,6 +22,8 @@
 .tk h2{font-size:1.1rem;color:#0f3d62;margin:14px 0 8px}
 .tk-done{border-left-color:#9aa7b4!important}
 .tk-done .tk-st{background:#eef1f4;color:#444;border-color:#cfd6dd}
+.tk-ap{margin:10px 0 0;background:#fff8e1;border:1px solid #ffd54f;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;color:#5c4400}
+.tk-ap a{background:#0f62ac;color:#fff;text-decoration:none;border-radius:50px;padding:10px 22px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
 .tk-sub{margin:6px 0 2px;color:#222}
 .tk-date{font-size:.85rem;color:#555}
 </style>{% endblock %}
@@ -30,6 +32,7 @@
 <h1>Check on Your Repair Status</h1>
 {% macro row(t) %}<li{% if t in tickets.done %} class="tk-done"{% endif %}><div class="tk-top"><span class="tk-num">Ticket #{{ t.number }}</span><span class="tk-st">{{ t.status or 'Open' }}</span></div>
 {% if t.subject %}<div class="tk-sub">{{ t.subject }}</div>{% endif %}
+{% if t.approve and t not in tickets.done %}<div class="tk-ap"><span>Your estimate is waiting for your approval.</span><a href="{{ approve_url }}" target="_blank" rel="noopener">Approve here</a></div>{% endif %}
 <div class="tk-date">{% if t.created %}Opened {{ t.created }}{% endif %}{% if t.updated and t.updated != t.created %} &middot; Updated {{ t.updated }}{% endif %}</div></li>{% endmacro %}
 {% if tickets is not none %}
 {% if tickets.open %}

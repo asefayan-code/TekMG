@@ -752,7 +752,7 @@ def ticket_status():
     """Customer ticket lookup: last name + phone number, answered from RepairShopr."""
     if not ticketlookup.api_key():
         return redirect(ticketlookup.OLD_LOOKUP, code=302)
-    ctx = {"tickets": None, "error": "", "last": "", "phone": ""}
+    ctx = {"tickets": None, "error": "", "last": "", "phone": "", "approve_url": ticketlookup.OLD_LOOKUP}
     if request.method == "POST":
         last = " ".join((request.form.get("last_name") or "").split())[:60]
         phone = (request.form.get("phone") or "").strip()[:20]

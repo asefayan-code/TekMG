@@ -121,6 +121,12 @@ def _date(s):
 DONE = ("resolved", "invoiced", "closed", "completed", "picked up", "shipped", "delivered")
 
 
+def needs_approval(status):
+    """True when the ticket is waiting on the customer to approve the estimate."""
+    st = (status or "").lower()
+    return "approval" in st or "awaiting approv" in st or "waiting for approv" in st
+
+
 def is_done(status):
     st = (status or "").lower()
     return any(w in st for w in DONE)
@@ -145,6 +151,7 @@ def lookup(last, phone):
                 seen.add(t.get("id", t.get("number")))
                 tickets.append({"number": t.get("number"), "subject": (t.get("subject") or "").strip(),
                                 "status": (t.get("status") or "").strip(),
+                                "approve": needs_approval(t.get("status")),
                                 "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
                                 "_sort": t.get("created_at") or ""})
             if page >= int((data.get("meta") or {}).get("total_pages") or 1) or not rows:
