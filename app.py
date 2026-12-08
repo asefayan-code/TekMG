@@ -388,7 +388,7 @@ def _from_page(ref):
     return out
 
 
-REFERRED = ["ChatGPT", "Claude (Anthropic)", "Google", "Manufacturer", "Friend"]
+REFERRED = ["ChatGPT", "Claude (Anthropic)", "Google", "Manufacturer", "Friend", "Other"]
 SERVICE_REQUESTS = ["Shipping", "Pickup and delivery", "Walk-in"]
 
 
@@ -557,25 +557,110 @@ def model_suggest():
 
 
 
+_ADDR_CACHE = {}
+_DIRS = {"north": "n", "south": "s", "east": "e", "west": "w"}
+_SUFX = {"boulevard": "blvd", "street": "st", "avenue": "ave", "road": "rd", "drive": "dr", "lane": "ln",
+         "court": "ct", "place": "pl", "highway": "hwy", "parkway": "pkwy", "circle": "cir", "terrace": "ter"}
+_US_STATES = {"alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+              "connecticut": "CT", "delaware": "DE", "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID",
+              "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY", "louisiana": "LA",
+              "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI", "minnesota": "MN",
+              "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
+              "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+              "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "oregon": "OR", "pennsylvania": "PA",
+              "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX",
+              "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV",
+              "wisconsin": "WI", "wyoming": "WY", "district of columbia": "DC"}
+
+
+def _addr_key(tok):
+    t = tok.lower().strip(".,")
+    return _DIRS.get(t) or _SUFX.get(t) or t
+
+
+def _addr_match(typed, line1):
+    """True when every typed word starts (or abbreviates) the matching word of the suggestion."""
+    a, b = typed.lower().split(), line1.lower().split()
+    if not a or len(a) > len(b):
+        return False
+    for i, t in enumerate(a):
+        w = b[i]
+        if not (w.startswith(t) or _addr_key(w) == _addr_key(t) or _addr_key(w).startswith(_addr_key(t))):
+            return False
+    return True
+
+
+@app.route("/api/address-suggest")
+def address_suggest():
+    """Type-ahead for the street address: returns street line plus city, state and zip."""
+    import json
+    import time
+    import urllib.parse
+    import urllib.request
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    q = re.sub(r"\s+", " ", (request.args.get("q") or "").strip())[:80]
+    st = re.sub(r"\s+", " ", (request.args.get("state") or "").strip())[:40]
+    city = re.sub(r"\s+", " ", (request.args.get("city") or "").strip())[:60]
+    if len(q) < 4 or not ticketlookup.allowed("addr:" + ip, limit=200, window=600):
+        return {"items": []}
+    key = (q + "|" + city + "|" + st).lower()
+    hit = _ADDR_CACHE.get(key)
+    if hit and time.time() - hit[0] < 3600:
+        return {"items": hit[1]}
+    url = "https://photon.komoot.io/api/?" + urllib.parse.urlencode(
+        {"q": (q + " " + city + " " + st).strip(), "limit": 10, "lang": "en"})
+    items = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "TekMediaGroup/1.0 (as@tekmg.com)"})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return {"items": []}
+    num = re.match(r"\s*(\d+[A-Za-z]?)\s", q + " ")
+    for ft in data.get("features", []):
+        p = ft.get("properties") or {}
+        street = p.get("street") or (p.get("name") if p.get("osm_key") == "highway" else "")
+        if not street:
+            continue
+        hn = p.get("housenumber") or (num.group(1) if num else "")
+        line1 = (hn + " " + street).strip()
+        state = p.get("state") or ""
+        if p.get("countrycode") == "US":
+            state = _US_STATES.get(state.lower(), state)
+        it = {"a": line1[:120], "c": (p.get("city") or p.get("town") or p.get("village") or p.get("district") or "")[:60],
+              "s": state[:40], "z": (p.get("postcode") or "")[:12]}
+        if it["c"] and it not in items and _addr_match(q, line1):
+            items.append(it)
+    items = items[:6]
+    if len(_ADDR_CACHE) > 500:
+        _ADDR_CACHE.clear()
+    _ADDR_CACHE[key] = (time.time(), items)
+    return {"items": items}
+
+
+
 @app.route("/estimate", methods=["GET", "POST"])
 def estimate():
     """Promo: Get a quick estimate. Step 1 = model, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
     ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": "",
-           "brands": sorted({b for l in BRANDS_BY_TYPE.values() for b in l}, key=str.lower)}
+           "brands": sorted({b for l in BRANDS_BY_TYPE.values() for b in l}, key=str.lower),
+           "equip_types": EQUIP_TYPES, "brands_by_type": BRANDS_BY_TYPE}
     if request.method == "POST":
         f = request.form
 
         def val(name, n=120):
             return " ".join((f.get(name) or "").split())[:n]
 
-        data = {"brand": val("brand", 60), "model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        data = {"equip_type": val("equip_type", 60), "brand": val("brand", 60), "model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        if data["equip_type"] not in EQUIP_TYPES:
+            data["equip_type"] = ""
         full = data["model"] if data["model"].lower().startswith(data["brand"].lower()) else (data["brand"] + " " + data["model"]).strip()
         ctx["f"] = data
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # honeypot / hidden timer: only robots trip these
             ctx.update(step=3)
-        elif not (data["brand"] and data["model"] and data["issue"]):
-            ctx["error"] = "Enter the brand and the model and tell us the issue."
+        elif not (data["equip_type"] and data["brand"] and data["model"] and data["issue"]):
+            ctx["error"] = "Choose the equipment type, enter the brand and the model and tell us the issue."
         elif not ticketlookup.allowed("est:" + ip, limit=6, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us at (818) 244-4440."
         elif f.get("step") != "2":
@@ -589,8 +674,8 @@ def estimate():
                 ctx["error"] = "We could not take your request right now. Call us at (818) 244-4440."
             else:
                 try:
-                    desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nIssue: %s\n\nContact: %s"
-                            % (full, data["issue"], email or phone))
+                    desc = ("Website QUICK ESTIMATE request\n\nEquipment type: %s\nModel: %s\nIssue: %s\n\nContact: %s"
+                            % (data["equip_type"], full, data["issue"], email or phone))
                     lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + full)[:250],
                             "ticket_description": desc}
                     if email:

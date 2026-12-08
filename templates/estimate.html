@@ -35,6 +35,8 @@
 <div class="es-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
 <input type="hidden" name="ft" value="{{ ft }}">
 {% if step == 1 %}
+<label for="esType">Equipment type</label>
+<select id="esType" name="equip_type" required><option value="">Select</option>{% for e in equip_types %}<option{% if f.equip_type == e %} selected{% endif %}>{{ e }}</option>{% endfor %}</select>
 <label for="esBrand">Brand</label>
 <input id="esBrand" name="brand" type="text" required maxlength="60" autocomplete="off" autocapitalize="words" data-brands='{{ brands|tojson }}' placeholder="Sony, McIntosh, Canon..." value="{{ f.brand }}">
 <label for="esModel">Model</label>
@@ -44,6 +46,7 @@
 <button type="submit">Get my estimate</button>
 {% else %}
 <input type="hidden" name="step" value="2">
+<input type="hidden" name="equip_type" value="{{ f.equip_type }}">
 <input type="hidden" name="brand" value="{{ f.brand }}">
 <input type="hidden" name="model" value="{{ f.model }}">
 <input type="hidden" name="issue" value="{{ f.issue }}">
@@ -58,5 +61,14 @@
 </form>
 {% endif %}
 </div>
+<script>
+(function(){var t=document.getElementById('esType'),b=document.getElementById('esBrand');if(!t||!b)return;
+var BR={{ brands_by_type|tojson }};
+function set(keep){var ty=t.value,l=BR[ty]||[];b.setAttribute('data-brands',JSON.stringify(l));b._typed=keep?b.value:'';
+if(!ty){if(!keep)b.value='';b.disabled=true;b.placeholder='Choose equipment type first';return}
+b.disabled=false;b.placeholder='Start typing the brand';
+if(!keep)b.value=l.length===1?l[0]:''}
+t.addEventListener('change',function(){set(false)});set(true)})();
+</script>
 <script src="/model-suggest.js" defer></script>
 {% endblock %}

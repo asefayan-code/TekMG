@@ -114,7 +114,7 @@
 </fieldset>
 <fieldset><legend>Address</legend>
 <div class="st-grid">
-<div class="st-wide"><label for="stA1">Address</label><input id="stA1" name="address" type="text" maxlength="120" autocomplete="address-line1" placeholder="Street address or P.O. Box" value="{{ form.address }}"></div>
+<div class="st-wide"><label for="stA1">Address</label><input id="stA1" name="address" type="text" maxlength="120" autocomplete="off" placeholder="Street address or P.O. Box" value="{{ form.address }}"></div>
 </div>
 <div class="st-grid st-3">
 <div><label for="stCity">City</label><input id="stCity" name="city" type="text" maxlength="60" autocomplete="address-level2" value="{{ form.city }}"></div>
@@ -179,4 +179,5 @@ var f=document.querySelector('.st form');f.addEventListener('submit',function(){
 {% endif %}
 </div>
 <script src="/model-suggest.js" defer></script>
+<script src="/address-suggest.js" defer></script>
 {% endblock %}
