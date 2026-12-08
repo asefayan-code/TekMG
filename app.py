@@ -668,7 +668,7 @@ def sitemap():
     for b in BRANDS.values():
         urls += ["/lens-repair/" + b["slug"]] + ["/lens-repair/" + b["slug"] + "/" + m["slug"] for m in b["models"]]
     urls += ["/lens-repair/" + ob["slug"] for ob in OTHER_BRANDS]
-    body = "".join("<url><loc>https://tekmg.com%s</loc><lastmod>2026-11-21</lastmod></url>" % u for u in dict.fromkeys(urls) if u != "/site-index" or True)
+    body = "".join("<url><loc>https://tekmg.com%s</loc></url>" % u for u in dict.fromkeys(urls) if u != "/site-index" or True)
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + body + "</urlset>"
     return Response(xml, mimetype="application/xml")
 
