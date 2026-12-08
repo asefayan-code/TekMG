@@ -18,6 +18,13 @@ PUBLIC = os.path.join(BASE, "public")
 
 app = Flask(__name__, static_folder=None)
 
+# Compress HTML/CSS/JSON/SVG responses (gzip/brotli). Optional: the site still runs without it.
+try:
+    from flask_compress import Compress
+    Compress(app)
+except ImportError:
+    pass
+
 
 @app.context_processor
 def inject_year():
