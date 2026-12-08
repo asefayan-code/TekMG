@@ -796,8 +796,12 @@ def ticket_approve():
         else:
             found = ticketlookup.lookup(last, first, phone)
             t = next((x for x in (found or {"open": []})["open"] if str(x["number"]) == number and x.get("approve")), None)
-            if not t or not t.get("est_id") or not t.get("amount"):
+            if not t:
                 ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
+            elif not t.get("est_id") or not t.get("amount"):
+                ticketlookup.notify_approval(t, "see work order", "%s %s" % (first, last), phone)
+                ctx["notice"] = "Email sent to Tek Media Group."
+                ctx["tickets"] = ticketlookup.lookup(last, first, phone)
             else:
                 ticketlookup.approve_estimate(t, {"id": t["est_id"], "total": t["amount"]})
                 ticketlookup.notify_approval(t, t["amount"], "%s %s" % (first, last), phone)

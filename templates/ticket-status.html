@@ -38,10 +38,9 @@
 {% macro row(t) %}<li{% if t in tickets.done %} class="tk-done"{% endif %}><div class="tk-top"><span class="tk-num">Ticket #{{ t.number }}</span><span class="tk-st">{{ t.status or 'Open' }}</span></div>
 {% if t.subject %}<div class="tk-sub">{{ t.subject }}</div>{% endif %}
 {% if t.approve and t not in tickets.done %}<details class="tk-ap"><summary>Estimate Proposed &mdash; tap to review and approve</summary>
-<div class="tk-apb"><div>Work order #{{ t.number }}</div>{% if t.amount %}<div>Amount: <b>${{ t.amount }}</b></div>
+<div class="tk-apb"><div>Work order #{{ t.number }}</div>{% if t.amount %}<div>Amount: <b>${{ t.amount }}</b></div>{% endif %}
 <form method="post" action="/ticket-approve"><input type="hidden" name="first_name" value="{{ first }}"><input type="hidden" name="last_name" value="{{ last }}"><input type="hidden" name="phone" value="{{ phone }}"><input type="hidden" name="ticket" value="{{ t.number }}"><button type="submit">Approve</button></form>
-{% else %}<div>Log in to RepairShopr to see the amount and approve.</div>
-<a class="tk-rs" href="{{ approve_url }}" target="_blank" rel="noopener">Log in to RepairShopr to approve</a>{% endif %}</div></details>{% endif %}
+</div></details>{% endif %}
 <div class="tk-date">{% if t.created %}Opened {{ t.created }}{% endif %}{% if t.updated and t.updated != t.created %} &middot; Updated {{ t.updated }}{% endif %}</div></li>{% endmacro %}
 {% if notice %}<div class="tk-ok" role="status">{{ notice }}</div>{% endif %}
 {% if tickets is not none %}
