@@ -49,14 +49,14 @@
 {% endif %}
 <p><b>Check another ticket</b></p>
 {% else %}
-<p>Type your <b>last name, first name and phone number</b>, or your <b>work order number and phone number</b>.</p>
+<p>Type your <b>first name, last name and phone number</b>, or your <b>work order number and phone number</b>.</p>
 {% endif %}
 {% if error %}<div class="tk-msg" role="alert">{{ error }}</div>{% endif %}
 <form method="post" action="/ticket-status" autocomplete="on">
-<label for="tkLast">Last name</label>
-<input id="tkLast" name="last_name" type="text" maxlength="60" autocomplete="family-name" value="{{ last }}">
 <label for="tkFirst">First name</label>
 <input id="tkFirst" name="first_name" type="text" maxlength="60" autocomplete="given-name" value="{{ first }}">
+<label for="tkLast">Last name</label>
+<input id="tkLast" name="last_name" type="text" maxlength="60" autocomplete="family-name" value="{{ last }}">
 <p class="tk-or"><b>&mdash; or &mdash;</b></p>
 <label for="tkNum">Work order number</label>
 <input id="tkNum" name="work_order" type="text" maxlength="20" inputmode="numeric" placeholder="60108" value="{{ number }}">
