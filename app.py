@@ -1,5 +1,6 @@
 import datetime
 import os
+import re
 
 from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS, LENS_REDIRECTS
 from monitordata import MONITOR_RETIRED, PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
@@ -522,30 +523,66 @@ def _estimate_answer(model):
                     "an exact estimate. Tell us where to send it."}
 
 
+_MODELS = None
+
+
+@app.route("/api/model-suggest")
+def model_suggest():
+    """Type-ahead for equipment models. Uses the curated static/models.json list only."""
+    global _MODELS
+    import json
+    if _MODELS is None:
+        try:
+            with open(os.path.join(PUBLIC, "models.json"), encoding="utf-8") as fh:
+                _MODELS = json.load(fh)
+        except (OSError, ValueError):
+            _MODELS = []
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    q = re.sub(r"\s+", " ", (request.args.get("q") or "").strip().lower())[:40]
+    brand = (request.args.get("brand") or "").strip().lower()[:60]
+    if not q or not ticketlookup.allowed("sug:" + ip, limit=120, window=600):
+        return {"items": []}
+    out = []
+    for it in _MODELS:
+        b, m = it["b"], it["m"]
+        if brand and brand != b.lower():
+            continue
+        full = (b + " " + m).lower()
+        if m.lower().startswith(q) or full.startswith(q) or any(w.startswith(q) for w in m.lower().split()):
+            out.append({"b": b, "m": m})
+            if len(out) >= 8:
+                break
+    resp = {"items": out}
+    return resp
+
+
+
 @app.route("/estimate", methods=["GET", "POST"])
 def estimate():
     """Promo: Get a quick estimate. Step 1 = model, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
-    ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": ""}
+    ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": "",
+           "brands": sorted({b for l in BRANDS_BY_TYPE.values() for b in l}, key=str.lower)}
     if request.method == "POST":
         f = request.form
 
         def val(name, n=120):
             return " ".join((f.get(name) or "").split())[:n]
 
-        data = {"model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        data = {"brand": val("brand", 60), "model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        full = data["model"] if data["model"].lower().startswith(data["brand"].lower()) else (data["brand"] + " " + data["model"]).strip()
         ctx["f"] = data
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # honeypot / hidden timer: only robots trip these
             ctx.update(step=3)
-        elif not (data["model"] and data["issue"]):
-            ctx["error"] = "Enter the brand and model and tell us the issue."
+        elif not (data["brand"] and data["model"] and data["issue"]):
+            ctx["error"] = "Enter the brand and the model and tell us the issue."
         elif not ticketlookup.allowed("est:" + ip, limit=6, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us at (818) 244-4440."
         elif f.get("step") != "2":
-            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+            ctx.update(step=2, answer=_estimate_answer(full))
         else:
             email, phone = val("email", 120), ticketlookup.digits(val("phone", 20))
-            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+            ctx.update(step=2, answer=_estimate_answer(full))
             if not ("@" in email and "." in email.split("@")[-1]) and len(phone) < 10:
                 ctx["error"] = "Enter a 10-digit phone number or an email address."
             elif not ticketlookup.api_key():
@@ -553,8 +590,8 @@ def estimate():
             else:
                 try:
                     desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nIssue: %s\n\nContact: %s"
-                            % (data["model"], data["issue"], email or phone))
-                    lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + data["model"])[:250],
+                            % (full, data["issue"], email or phone))
+                    lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + full)[:250],
                             "ticket_description": desc}
                     if email:
                         lead["email"] = email
