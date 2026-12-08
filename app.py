@@ -412,18 +412,31 @@ PICKUP_STEPS = [
     "Someone from our team will contact you with an available pickup date and time.",
 ]
 
+WALKIN_NOTE = ("We understand our business hours might not be convenient for you. That is why we offer pickup and delivery "
+               "services, and we accommodate walk-ins before and after hours, including most holidays, if an appointment is made.")
+WALKIN_STEPS = [
+    "Print the packing slip (or write your work order number on a sheet of paper) and bring it with your equipment.",
+    "Bring the unit only. Do not bring power cords.",
+    "Business hours are Mon-Fri 8:30 AM - 5:00 PM. " + WALKIN_NOTE,
+    "To make an appointment, call (818) 244-4440.",
+]
+
+
+def _steps(service):
+    return {"Shipping": SHIP_STEPS, "Pickup and delivery": PICKUP_STEPS, "Walk-in": WALKIN_STEPS}[service]
+
 
 def _ship_mailto(email, numbers, items, service="Shipping"):
     """A mailto: link that opens the customer's own mail app with the shipping instructions and work order numbers."""
     nums = ", ".join("#%s" % n for n in numbers)
-    pickup = service != "Shipping"
+    pickup = service == "Pickup and delivery"
     lines = ["Tek Media Group - work order %s" % nums, "",
-             "DELIVER TO:" if pickup else "SHIP TO:", "Tek Media Group", "ATTN: Work Order %s" % nums,
+             {"Shipping": "SHIP TO:", "Pickup and delivery": "DELIVER TO:", "Walk-in": "BRING TO:"}[service], "Tek Media Group", "ATTN: Work Order %s" % nums,
              "711 South Victory Blvd.", "Burbank CA, 91502", "(818) 244-4440", "", "EQUIPMENT:"]
     for n, it in zip(numbers, items):
         lines.append("- Work order #%s: %s %s" % (n, it["brand"], it["model"]))
     lines += ["", "SHIPPING INSTRUCTIONS:"]
-    lines += ["%d. %s" % (i, s) for i, s in enumerate(PICKUP_STEPS if pickup else SHIP_STEPS, 1)]
+    lines += ["%d. %s" % (i, s) for i, s in enumerate(_steps(service), 1)]
     lines += ["", "Put this email (printed) or your work order number inside the box."]
     return "mailto:%s?subject=%s&body=%s" % (
         urllib.parse.quote(email), urllib.parse.quote("Tek Media Group work order %s - shipping instructions" % nums),
@@ -511,8 +524,8 @@ def start_ticket():
                         ctx["error"] = ""
                 ctx.update(numbers=made["numbers"], returning=made["returning"], contact=contact,
                            today=datetime.date.today().strftime("%B %-d, %Y"),
-                           ship_steps=PICKUP_STEPS if service == "Pickup and delivery" else SHIP_STEPS,
-                           mailto=_ship_mailto(cust["email"], made["numbers"], items, service) if service in ("Shipping", "Pickup and delivery") else "")
+                           ship_steps=_steps(service) if service in SERVICE_REQUESTS else [],
+                           mailto=_ship_mailto(cust["email"], made["numbers"], items, service) if service in SERVICE_REQUESTS else "")
             except Exception:
                 app.logger.exception("new ticket failed")
                 ctx["error"] = "We could not open your ticket right now. Try again in a few minutes or call us."
