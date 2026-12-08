@@ -132,12 +132,52 @@ def is_done(status):
     return any(w in st for w in DONE)
 
 
-def lookup(last, phone):
+def find_by_name(last, first):
+    """Customers whose last AND first name both match."""
+    want = _norm(first)
+    found = {}
+    for page in range(1, 6):
+        data = _get("customers", page=page, lastname=last)
+        rows = data.get("customers") or []
+        for c in rows:
+            if _last_matches(c, last) and (_norm(c.get("firstname")) == want
+                                           or (c.get("fullname") or "").lower().split()[:1] == [first.lower()]):
+                found[c.get("id")] = c
+        if page >= int((data.get("meta") or {}).get("total_pages") or 1) or not rows:
+            break
+    return list(found.values())
+
+
+def _ticket(t):
+    return {"number": t.get("number"), "subject": (t.get("subject") or "").strip(),
+            "status": (t.get("status") or "").strip(),
+            "approve": needs_approval(t.get("status")),
+            "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
+            "_sort": t.get("created_at") or ""}
+
+
+def _split(tickets):
+    tickets.sort(key=lambda t: t["_sort"], reverse=True)
+    return {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
+            "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+
+
+def lookup_number(number):
+    """Return the one ticket with this work order number, or None."""
+    n = re.sub(r"\D", "", number or "")
+    if not n:
+        return None
+    rows = _get("tickets", number=n).get("tickets") or []
+    rows = [t for t in rows if str(t.get("number")) == n]
+    return _split([_ticket(t) for t in rows[:1]]) if rows else None
+
+
+def lookup(last, first):
     """Return {"open": [...], "done": [...]} (newest first) or None when nothing matches.
 
     A customer can have several items in the shop, so every open ticket is listed;
     finished tickets are limited to the most recent few."""
-    customers = find_customers(last, phone)
+    customers = find_by_name(last, first)
     if not customers:
         return None
     seen, tickets = set(), []
@@ -149,16 +189,10 @@ def lookup(last, phone):
                 if t.get("id", t.get("number")) in seen:
                     continue
                 seen.add(t.get("id", t.get("number")))
-                tickets.append({"number": t.get("number"), "subject": (t.get("subject") or "").strip(),
-                                "status": (t.get("status") or "").strip(),
-                                "approve": needs_approval(t.get("status")),
-                                "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
-                                "_sort": t.get("created_at") or ""})
+                tickets.append(_ticket(t))
             if page >= int((data.get("meta") or {}).get("total_pages") or 1) or not rows:
                 break
-    tickets.sort(key=lambda t: t["_sort"], reverse=True)
-    return {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
-            "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+    return _split(tickets)
 
 
 # ---- new service ticket -------------------------------------------------

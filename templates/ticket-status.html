@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block title %}Check on Your Repair Status | Tek Media Group{% endblock %}
-{% block desc %}Check the status of your Tek Media Group service ticket with your last name and phone number.{% endblock %}
+{% block desc %}Check the status of your Tek Media Group service ticket with your name or work order number.{% endblock %}
 {% block canon %}/ticket-status{% endblock %}
 {% block robots %}noindex, follow{% endblock %}
 {% block head %}<style>
@@ -24,6 +24,7 @@
 .tk-done .tk-st{background:#eef1f4;color:#444;border-color:#cfd6dd}
 .tk-ap{margin:10px 0 0;background:#fff8e1;border:1px solid #ffd54f;border-radius:10px;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;font-weight:700;color:#5c4400}
 .tk-ap a{background:#0f62ac;color:#fff;text-decoration:none;border-radius:50px;padding:10px 22px;min-height:44px;box-sizing:border-box;display:inline-flex;align-items:center}
+.tk-or{text-align:center;margin:0 0 12px!important}
 .tk-sub{margin:6px 0 2px;color:#222}
 .tk-date{font-size:.85rem;color:#555}
 </style>{% endblock %}
@@ -48,14 +49,17 @@
 {% endif %}
 <p><b>Check another ticket</b></p>
 {% else %}
-<p>Enter your last name and phone number.</p>
+<p>Enter your last and first name, or your work order number.</p>
 {% endif %}
 {% if error %}<div class="tk-msg" role="alert">{{ error }}</div>{% endif %}
 <form method="post" action="/ticket-status" autocomplete="on">
 <label for="tkLast">Last name</label>
-<input id="tkLast" name="last_name" type="text" required maxlength="60" autocomplete="family-name" value="{{ last }}">
-<label for="tkPhone">Phone number</label>
-<input id="tkPhone" name="phone" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(818) 555-1234" value="{{ phone }}">
+<input id="tkLast" name="last_name" type="text" maxlength="60" autocomplete="family-name" value="{{ last }}">
+<label for="tkFirst">First name</label>
+<input id="tkFirst" name="first_name" type="text" maxlength="60" autocomplete="given-name" value="{{ first }}">
+<p class="tk-or"><b>or</b></p>
+<label for="tkNum">Work order number</label>
+<input id="tkNum" name="work_order" type="text" maxlength="20" inputmode="numeric" placeholder="60108" value="{{ number }}">
 <button type="submit">Check Ticket</button>
 </form>
 </div>
