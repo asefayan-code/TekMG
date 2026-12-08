@@ -36,8 +36,7 @@
 <input type="hidden" name="ft" value="{{ ft }}">
 {% if step == 1 %}
 <label for="esBrand">Brand</label>
-<input id="esBrand" name="brand" type="text" required maxlength="60" list="esBrands" autocomplete="off" placeholder="Sony, McIntosh, Canon..." value="{{ f.brand }}">
-<datalist id="esBrands">{% for b in brands %}<option value="{{ b }}">{% endfor %}</datalist>
+<input id="esBrand" name="brand" type="text" required maxlength="60" autocomplete="off" autocapitalize="words" data-brands='{{ brands|tojson }}' placeholder="Sony, McIntosh, Canon..." value="{{ f.brand }}">
 <label for="esModel">Model</label>
 <input id="esModel" name="model" type="text" required maxlength="80" placeholder="Model name or number" value="{{ f.model }}">
 <label for="esIssue">What is the issue?</label>
