@@ -730,7 +730,7 @@ def estimate():
             ctx.update(step=3)
         elif not (data["equip_type"] and data["brand"] and data["model"] and data["issue"]):
             ctx["error"] = "Choose the equipment type, enter the brand and the model and tell us the issue."
-        elif not ticketlookup.allowed("est:" + ip, limit=6, window=3600):
+        elif not ticketlookup.allowed("est:" + ip, limit=12, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us at (818) 244-4440."
         elif f.get("step") != "2":
             ctx.update(step=2, answer=_estimate_answer(full))
