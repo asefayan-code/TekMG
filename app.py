@@ -693,6 +693,21 @@ def address_suggest():
 
 
 
+def _text_owner(text):
+    """Text the shop owner's cell through the tekmg-sms service. Never blocks or fails the customer's request."""
+    url, key = os.environ.get("SMS_NOTIFY_URL", ""), os.environ.get("SMS_NOTIFY_KEY", "")
+    if not (url and key):
+        return
+    try:
+        import json as _json
+        import urllib.request as _ur
+        req = _ur.Request(url, data=_json.dumps({"text": text[:900]}).encode(),
+                          headers={"Content-Type": "application/json", "X-Notify-Key": key})
+        _ur.urlopen(req, timeout=8).read()
+    except Exception:
+        app.logger.exception("owner text failed")
+
+
 @app.route("/estimate", methods=["GET", "POST"])
 def estimate():
     """Promo: Get a quick estimate. Step 1 = model, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
@@ -737,6 +752,8 @@ def estimate():
                     if len(phone) >= 10:
                         lead["phone"] = val("phone", 20)
                     ticketlookup._post("leads", lead)
+                    _text_owner("Quick estimate request\nEquipment: %s - %s\nIssue: %s\nContact: %s"
+                                % (data["equip_type"], full, data["issue"], (val("phone", 20) + " " + email).strip()))
                     ctx.update(step=3)
                 except Exception:
                     app.logger.exception("quick estimate lead failed")
