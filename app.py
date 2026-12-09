@@ -1,8 +1,11 @@
 import datetime
 import os
+import re
+import urllib.parse
 
 from lensdata import BRANDS, CANON_MODELS, FUJINON_MODELS, LENS_REDIRECTS
 from monitordata import MONITOR_RETIRED, PROBLEMS, SERVICES, SONY_BY_SLUG, SONY_MONITORS
+from fujinonbulletins import BULLETINS, get_bulletin
 from modelinfo import LENS_FACTS, LENS_FACTS_SOURCE, lens_info, monitor_info
 from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, DECK_BRANDS,
                         DECK_BRAND_NAMES, DECK_MODEL_COUNT)
@@ -100,7 +103,7 @@ def lens_model(brand, slug):
     next_m = models[i + 1] if i + 1 < len(models) else None
     return render_template(
         "lens-model.html", b=b, m=model, prev_m=prev_m, next_m=next_m,
-        info=lens_info(b["slug"], model), facts=LENS_FACTS.get(model["slug"]), facts_source=LENS_FACTS_SOURCE,
+        info=lens_info(b["slug"], model), bull=get_bulletin(model["slug"], {x["slug"]: x["name"] for x in FUJINON_MODELS}), facts=LENS_FACTS.get(model["slug"]), facts_source=LENS_FACTS_SOURCE,
         flow=lens_flow(b["slug"], model),
     )
 
@@ -137,6 +140,7 @@ PAGES = {
     "contact": "contact.html",
     "accessibility": "accessibility.html",
     "lens-repair": "lens-repair.html",
+    "red-lens-repair": "red-lens-repair.html",
     "camera-repair": "camera-repair.html",
     "projector-repair": "projector-repair.html",
     "monitor-repair": "monitor-repair.html",
@@ -394,8 +398,57 @@ def _from_page(ref):
     return out
 
 
-REFERRED = ["ChatGPT", "Claude (Anthropic)", "Google", "Manufacturer", "Friend"]
+REFERRED = ["ChatGPT", "Claude (Anthropic)", "Google", "Manufacturer", "Friend", "Other"]
 SERVICE_REQUESTS = ["Shipping", "Pickup and delivery", "Walk-in"]
+
+
+SHIP_STEPS = [
+    "Print the packing slip (or write your work order number on a sheet of paper) and put it inside the box with your equipment.",
+    "Send the unit only. Do not send power cords.",
+    "Pack it with plenty of padding on every side in a sturdy box, so the unit cannot move when you shake the box.",
+    "Insure the unit for its full value.",
+    "Write your work order number on the outside of the box too.",
+    "Ship it from a UPS or FedEx location (a UPS Store, FedEx Office or a carrier counter). They can check your packing, insure it and give you a receipt with your tracking number.",
+    "Ship it to the address below, then email your tracking number and work order number to as@tekmg.com.",
+]
+
+PICKUP_STEPS = [
+    "Print the packing slip (or write your work order number on a sheet of paper) and keep it with your equipment.",
+    "Send the unit only. Do not send power cords.",
+    "Pack it with plenty of padding on every side in a sturdy box, so the unit cannot move when you shake the box.",
+    "Write your work order number on the outside of the box too.",
+    "Someone from our team will contact you with an available pickup date and time.",
+]
+
+WALKIN_NOTE = ("We understand our business hours might not be convenient for you. That is why we offer pickup and delivery "
+               "services, and we accommodate walk-ins before and after hours, including most holidays, if an appointment is made.")
+WALKIN_STEPS = [
+    "Print the packing slip (or write your work order number on a sheet of paper) and bring it with your equipment.",
+    "Bring the unit only. Do not bring power cords.",
+    "Business hours are Mon-Fri 8:30 AM - 5:00 PM. " + WALKIN_NOTE,
+    "To make an appointment, call (818) 244-4440.",
+]
+
+
+def _steps(service):
+    return {"Shipping": SHIP_STEPS, "Pickup and delivery": PICKUP_STEPS, "Walk-in": WALKIN_STEPS}[service]
+
+
+def _ship_mailto(email, numbers, items, service="Shipping"):
+    """A mailto: link that opens the customer's own mail app with the shipping instructions and work order numbers."""
+    nums = ", ".join("#%s" % n for n in numbers)
+    pickup = service == "Pickup and delivery"
+    lines = ["Tek Media Group - work order %s" % nums, "",
+             {"Shipping": "SHIP TO:", "Pickup and delivery": "DELIVER TO:", "Walk-in": "BRING TO:"}[service], "Tek Media Group", "ATTN: Work Order %s" % nums,
+             "711 South Victory Blvd.", "Burbank CA, 91502", "(818) 244-4440", "", "EQUIPMENT:"]
+    for n, it in zip(numbers, items):
+        lines.append("- Work order #%s: %s %s" % (n, it["brand"], it["model"]))
+    lines += ["", "SHIPPING INSTRUCTIONS:"]
+    lines += ["%d. %s" % (i, s) for i, s in enumerate(_steps(service), 1)]
+    lines += ["", "Put this email (printed) or your work order number inside the box."]
+    return "mailto:%s?subject=%s&body=%s" % (
+        urllib.parse.quote(email), urllib.parse.quote("Tek Media Group work order %s - shipping instructions" % nums),
+        urllib.parse.quote("\n".join(lines)))
 
 
 @app.route("/start-ticket", methods=["GET", "POST"])
@@ -442,12 +495,12 @@ def start_ticket():
                           "model": " ".join(m.split())[:80], "serial": " ".join(sn.split())[:60],
                           "issue": issue[:1500]})
         service = val("service_request", 30)
-        contact = [n for n, k in (("Email", "contact_email"), ("SMS", "contact_sms")) if f.get(k)]
+        contact = [n for n, k in (("Email", "contact_email"), ("SMS", "contact_sms"), ("Phone", "contact_phone")) if f.get(k)]
         box = False
         paybox = (bool(f.get("pay_box")) and boxpay.ready() and f.get("service_request") == "Shipping"
                   and any(i["type"] == "Bang & Olufsen" for i in items))
         ctx["paybox"] = paybox
-        ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact),
+        ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact, contact_phone="Phone" in contact),
                    items=items or [{}], service_request=service)
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # hidden field / hidden signed timer: only robots trip these
@@ -461,7 +514,7 @@ def start_ticket():
         elif service not in SERVICE_REQUESTS:
             ctx["error"] = "Choose Shipping, Pickup and delivery, or Walk-ins."
         elif not contact:
-            ctx["error"] = "Choose Email or SMS so we can contact you."
+            ctx["error"] = "Choose Email, SMS or Phone so we can contact you."
         elif not ticketlookup.allowed("new:" + ip, limit=4, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us."
         else:
@@ -478,7 +531,9 @@ def start_ticket():
                         app.logger.exception("box checkout failed")
                         ctx["error"] = ""
                 ctx.update(numbers=made["numbers"], returning=made["returning"], contact=contact,
-                           today=datetime.date.today().strftime("%B %-d, %Y"))
+                           today=datetime.date.today().strftime("%B %-d, %Y"),
+                           ship_steps=_steps(service) if service in SERVICE_REQUESTS else [],
+                           mailto=_ship_mailto(cust["email"], made["numbers"], items, service) if service in SERVICE_REQUESTS else "")
             except Exception:
                 app.logger.exception("new ticket failed")
                 ctx["error"] = "We could not open your ticket right now. Try again in a few minutes or call us."
@@ -529,39 +584,160 @@ def _estimate_answer(model):
                     "an exact estimate. Tell us where to send it."}
 
 
+_MODELS = None
+
+
+@app.route("/api/model-suggest")
+def model_suggest():
+    """Type-ahead for equipment models. Uses the curated static/models.json list only."""
+    global _MODELS
+    import json
+    if _MODELS is None:
+        try:
+            with open(os.path.join(PUBLIC, "models.json"), encoding="utf-8") as fh:
+                _MODELS = json.load(fh)
+        except (OSError, ValueError):
+            _MODELS = []
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    q = re.sub(r"\s+", " ", (request.args.get("q") or "").strip().lower())[:40]
+    brand = (request.args.get("brand") or "").strip().lower()[:60]
+    if not q or not ticketlookup.allowed("sug:" + ip, limit=120, window=600):
+        return {"items": []}
+    out = []
+    for it in _MODELS:
+        b, m = it["b"], it["m"]
+        if brand and brand != b.lower():
+            continue
+        full = (b + " " + m).lower()
+        if m.lower().startswith(q) or full.startswith(q) or any(w.startswith(q) for w in m.lower().split()):
+            out.append({"b": b, "m": m})
+            if len(out) >= 8:
+                break
+    resp = {"items": out}
+    return resp
+
+
+
+_ADDR_CACHE = {}
+_DIRS = {"north": "n", "south": "s", "east": "e", "west": "w"}
+_SUFX = {"boulevard": "blvd", "street": "st", "avenue": "ave", "road": "rd", "drive": "dr", "lane": "ln",
+         "court": "ct", "place": "pl", "highway": "hwy", "parkway": "pkwy", "circle": "cir", "terrace": "ter"}
+_US_STATES = {"alabama": "AL", "alaska": "AK", "arizona": "AZ", "arkansas": "AR", "california": "CA", "colorado": "CO",
+              "connecticut": "CT", "delaware": "DE", "florida": "FL", "georgia": "GA", "hawaii": "HI", "idaho": "ID",
+              "illinois": "IL", "indiana": "IN", "iowa": "IA", "kansas": "KS", "kentucky": "KY", "louisiana": "LA",
+              "maine": "ME", "maryland": "MD", "massachusetts": "MA", "michigan": "MI", "minnesota": "MN",
+              "mississippi": "MS", "missouri": "MO", "montana": "MT", "nebraska": "NE", "nevada": "NV",
+              "new hampshire": "NH", "new jersey": "NJ", "new mexico": "NM", "new york": "NY", "north carolina": "NC",
+              "north dakota": "ND", "ohio": "OH", "oklahoma": "OK", "oregon": "OR", "pennsylvania": "PA",
+              "rhode island": "RI", "south carolina": "SC", "south dakota": "SD", "tennessee": "TN", "texas": "TX",
+              "utah": "UT", "vermont": "VT", "virginia": "VA", "washington": "WA", "west virginia": "WV",
+              "wisconsin": "WI", "wyoming": "WY", "district of columbia": "DC"}
+
+
+def _addr_key(tok):
+    t = tok.lower().strip(".,")
+    return _DIRS.get(t) or _SUFX.get(t) or t
+
+
+def _addr_match(typed, line1):
+    """True when every typed word starts (or abbreviates) the matching word of the suggestion."""
+    a, b = typed.lower().split(), line1.lower().split()
+    if not a or len(a) > len(b):
+        return False
+    for i, t in enumerate(a):
+        w = b[i]
+        if not (w.startswith(t) or _addr_key(w) == _addr_key(t) or _addr_key(w).startswith(_addr_key(t))):
+            return False
+    return True
+
+
+@app.route("/api/address-suggest")
+def address_suggest():
+    """Type-ahead for the street address: returns street line plus city, state and zip."""
+    import json
+    import time
+    import urllib.parse
+    import urllib.request
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    q = re.sub(r"\s+", " ", (request.args.get("q") or "").strip())[:80]
+    st = re.sub(r"\s+", " ", (request.args.get("state") or "").strip())[:40]
+    city = re.sub(r"\s+", " ", (request.args.get("city") or "").strip())[:60]
+    if len(q) < 4 or not ticketlookup.allowed("addr:" + ip, limit=200, window=600):
+        return {"items": []}
+    key = (q + "|" + city + "|" + st).lower()
+    hit = _ADDR_CACHE.get(key)
+    if hit and time.time() - hit[0] < 3600:
+        return {"items": hit[1]}
+    url = "https://photon.komoot.io/api/?" + urllib.parse.urlencode(
+        {"q": (q + " " + city + " " + st).strip(), "limit": 10, "lang": "en"})
+    items = []
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "TekMediaGroup/1.0 (as@tekmg.com)"})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            data = json.loads(r.read().decode("utf-8"))
+    except Exception:
+        return {"items": []}
+    num = re.match(r"\s*(\d+[A-Za-z]?)\s", q + " ")
+    for ft in data.get("features", []):
+        p = ft.get("properties") or {}
+        street = p.get("street") or (p.get("name") if p.get("osm_key") == "highway" else "")
+        if not street:
+            continue
+        hn = p.get("housenumber") or (num.group(1) if num else "")
+        line1 = (hn + " " + street).strip()
+        state = p.get("state") or ""
+        if p.get("countrycode") == "US":
+            state = _US_STATES.get(state.lower(), state)
+        it = {"a": line1[:120], "c": (p.get("city") or p.get("town") or p.get("village") or p.get("district") or "")[:60],
+              "s": state[:40], "z": (p.get("postcode") or "")[:12]}
+        if it["c"] and it not in items and _addr_match(q, line1):
+            items.append(it)
+    items = items[:6]
+    if len(_ADDR_CACHE) > 500:
+        _ADDR_CACHE.clear()
+    _ADDR_CACHE[key] = (time.time(), items)
+    return {"items": items}
+
+
+
 @app.route("/estimate", methods=["GET", "POST"])
 def estimate():
     """Promo: Get a quick estimate. Step 1 = model, issue -> answer. Step 2 = phone or email -> RepairShopr lead."""
-    ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": ""}
+    ctx = {"step": 1, "error": "", "f": {}, "answer": None, "ft": "",
+           "brands": sorted({b for l in BRANDS_BY_TYPE.values() for b in l}, key=str.lower),
+           "equip_types": EQUIP_TYPES, "brands_by_type": BRANDS_BY_TYPE}
     if request.method == "POST":
         f = request.form
 
         def val(name, n=120):
             return " ".join((f.get(name) or "").split())[:n]
 
-        data = {"model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        data = {"equip_type": val("equip_type", 60), "brand": val("brand", 60), "model": val("model", 80), "issue": (f.get("issue") or "").strip()[:1000]}
+        if data["equip_type"] not in EQUIP_TYPES:
+            data["equip_type"] = ""
+        full = data["model"] if data["model"].lower().startswith(data["brand"].lower()) else (data["brand"] + " " + data["model"]).strip()
         ctx["f"] = data
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # honeypot / hidden timer: only robots trip these
             ctx.update(step=3)
-        elif not (data["model"] and data["issue"]):
-            ctx["error"] = "Enter the brand and model and tell us the issue."
+        elif not (data["equip_type"] and data["brand"] and data["model"] and data["issue"]):
+            ctx["error"] = "Choose the equipment type, enter the brand and the model and tell us the issue."
         elif not ticketlookup.allowed("est:" + ip, limit=6, window=3600):
             ctx["error"] = "Too many requests. Wait a while and try again, or call us at (818) 244-4440."
         elif f.get("step") != "2":
-            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+            ctx.update(step=2, answer=_estimate_answer(full))
         else:
             email, phone = val("email", 120), ticketlookup.digits(val("phone", 20))
-            ctx.update(step=2, answer=_estimate_answer(data["model"]))
+            ctx.update(step=2, answer=_estimate_answer(full))
             if not ("@" in email and "." in email.split("@")[-1]) and len(phone) < 10:
                 ctx["error"] = "Enter a 10-digit phone number or an email address."
             elif not ticketlookup.api_key():
                 ctx["error"] = "We could not take your request right now. Call us at (818) 244-4440."
             else:
                 try:
-                    desc = ("Website QUICK ESTIMATE request\n\nModel: %s\nIssue: %s\n\nContact: %s"
-                            % (data["model"], data["issue"], email or phone))
-                    lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + data["model"])[:250],
+                    desc = ("Website QUICK ESTIMATE request\n\nEquipment type: %s\nModel: %s\nIssue: %s\n\nContact: %s"
+                            % (data["equip_type"], full, data["issue"], email or phone))
+                    lead = {"first_name": "Quick", "last_name": "Estimate", "ticket_subject": ("Quick estimate - " + full)[:250],
                             "ticket_description": desc}
                     if email:
                         lead["email"] = email
@@ -580,30 +756,67 @@ def estimate():
 
 @app.route("/ticket-status", methods=["GET", "POST"])
 def ticket_status():
-    """Customer ticket lookup: last name + phone number, answered from RepairShopr."""
+    """Customer ticket lookup: first name, last name and phone number, answered from RepairShopr."""
     if not ticketlookup.api_key():
         return redirect(ticketlookup.OLD_LOOKUP, code=302)
-    ctx = {"tickets": None, "error": "", "last": "", "phone": ""}
+    ctx = {"tickets": None, "error": "", "last": "", "first": "", "phone": "", "number": "", "notice": "",
+           "approve_url": ticketlookup.OLD_LOOKUP}
     if request.method == "POST":
         last = " ".join((request.form.get("last_name") or "").split())[:60]
+        first = " ".join((request.form.get("first_name") or "").split())[:60]
         phone = (request.form.get("phone") or "").strip()[:20]
-        ctx.update(last=last, phone=phone)
+        ctx.update(last=last, first=first, phone=phone)
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
-        if not last or not ticketlookup.digits(phone):
-            ctx["error"] = "Enter your last name and your full 10-digit phone number."
+        if not (last and first) or not ticketlookup.digits(phone):
+            ctx["error"] = "Enter your first name, last name and your full 10-digit phone number."
         elif not ticketlookup.allowed(ip):
             ctx["error"] = "Too many tries. Wait a few minutes and try again."
         else:
             try:
-                found = ticketlookup.lookup(last, phone)
+                found = ticketlookup.lookup(last, first, phone)
                 if found is None:
-                    ctx["error"] = ("No match. Use the last name and phone number you gave us "
+                    ctx["error"] = ("No match. Use the name and phone number you gave us "
                                     "when you opened the ticket, or call us.")
                 else:
                     ctx["tickets"] = found
             except Exception:
                 app.logger.exception("ticket lookup failed")
                 ctx["error"] = "The lookup is not available right now. Try again in a few minutes or call us."
+    resp = app.make_response(render_template("ticket-status.html", **ctx))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/ticket-approve", methods=["POST"])
+def ticket_approve():
+    """Customer approves a proposed estimate; name and phone are checked again first."""
+    last = " ".join((request.form.get("last_name") or "").split())[:60]
+    first = " ".join((request.form.get("first_name") or "").split())[:60]
+    phone = (request.form.get("phone") or "").strip()[:20]
+    number = "".join(ch for ch in (request.form.get("ticket") or "") if ch.isdigit())[:12]
+    ctx = {"tickets": None, "error": "", "notice": "", "last": last, "first": first, "phone": phone,
+           "number": "", "approve_url": ticketlookup.OLD_LOOKUP}
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    try:
+        if not (last and first and number) or not ticketlookup.digits(phone) or not ticketlookup.allowed(ip):
+            ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
+        else:
+            found = ticketlookup.lookup(last, first, phone)
+            t = next((x for x in (found or {"open": []})["open"] if str(x["number"]) == number and x.get("approve")), None)
+            if not t:
+                ctx["error"] = "We could not confirm your approval. Call us at (818) 244-4440."
+            elif not t.get("est_id") or not t.get("amount"):
+                ticketlookup.notify_approval(t, "see work order", "%s %s" % (first, last), phone)
+                ctx["notice"] = "Email sent to Tek Media Group."
+                ctx["tickets"] = ticketlookup.lookup(last, first, phone)
+            else:
+                ticketlookup.approve_estimate(t, {"id": t["est_id"], "total": t["amount"]})
+                ticketlookup.notify_approval(t, t["amount"], "%s %s" % (first, last), phone)
+                ctx["notice"] = "Thank you. Your estimate for work order #%s ($%s) is approved." % (t["number"], t["amount"])
+                ctx["tickets"] = ticketlookup.lookup(last, first, phone)
+    except Exception:
+        app.logger.exception("ticket approval failed")
+        ctx["error"] = "We could not record your approval. Call us at (818) 244-4440."
     resp = app.make_response(render_template("ticket-status.html", **ctx))
     resp.headers["Cache-Control"] = "no-store"
     return resp

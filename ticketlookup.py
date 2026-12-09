@@ -121,17 +121,124 @@ def _date(s):
 DONE = ("resolved", "invoiced", "closed", "completed", "picked up", "shipped", "delivered")
 
 
+def needs_approval(status):
+    """True when the ticket is waiting on the customer to approve the estimate."""
+    st = (status or "").lower()
+    return ("estimate proposed" in st or "approval" in st or "awaiting approv" in st
+            or "waiting for approv" in st)
+
+
 def is_done(status):
     st = (status or "").lower()
     return any(w in st for w in DONE)
 
 
-def lookup(last, phone):
+def find_by_name(last, first):
+    """Customers whose last AND first name both match."""
+    want = _norm(first)
+    found = {}
+    for page in range(1, 6):
+        data = _get("customers", page=page, lastname=last)
+        rows = data.get("customers") or []
+        for c in rows:
+            if _last_matches(c, last) and (_norm(c.get("firstname")) == want
+                                           or (c.get("fullname") or "").lower().split()[:1] == [first.lower()]):
+                found[c.get("id")] = c
+        if page >= int((data.get("meta") or {}).get("total_pages") or 1) or not rows:
+            break
+    return list(found.values())
+
+
+def _ticket(t):
+    return {"id": t.get("id"), "number": t.get("number"), "subject": (t.get("subject") or "").strip(),
+            "status": (t.get("status") or "").strip(),
+            "approve": needs_approval(t.get("status")),
+            "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
+            "_sort": t.get("created_at") or ""}
+
+
+def estimate_for(ticket_id):
+    """Newest estimate on this ticket that is not declined: {"id", "total"} or None."""
+    try:
+        rows = _get("estimates", ticket_id=ticket_id).get("estimates") or []
+    except Exception:
+        return None
+    rows = [e for e in rows if e.get("ticket_id") == ticket_id and (e.get("status") or "").lower() != "declined"]
+    if not rows:
+        return None
+    rows.sort(key=lambda e: e.get("created_at") or "", reverse=True)
+    try:
+        total = "%.2f" % float(rows[0].get("total"))
+    except (TypeError, ValueError):
+        return None
+    return {"id": rows[0].get("id"), "total": total}
+
+
+def approve_estimate(ticket, est):
+    """Mark the estimate Approved in RepairShopr and leave a note on the ticket."""
+    _call("PUT", "estimates/%s" % est["id"], body={"status": "Approved"})
+    _post("tickets/%s/comment" % ticket["id"], {
+        "subject": "Estimate approved online",
+        "body": "Customer approved estimate of $%s for work order #%s on the website." % (est["total"], ticket["number"]),
+        "hidden": True, "do_not_email": True})
+
+
+APPROVAL_HOOK = os.environ.get("APPROVAL_EMAIL_HOOK",
+                               "https://hooks.zapier.com/hooks/catch/4519318/bwOG7cVg8BTLQQgX/")
+
+
+def notify_approval(ticket, amount, customer, phone):
+    """Tell the shop (jt@ and as@tekmg.com, via Zapier) that a customer approved an estimate."""
+    import threading
+
+    def _go():
+        try:
+            data = json.dumps({"number": ticket.get("number"), "amount": amount, "customer": customer,
+                               "phone": phone, "subject": ticket.get("subject")}).encode("utf-8")
+            req = urllib.request.Request(APPROVAL_HOOK, data=data, method="POST", headers={
+                "Content-Type": "application/json", "User-Agent": "TekMediaGroup-Website/1.0"})
+            urllib.request.urlopen(req, timeout=15).read()
+        except Exception as e:
+            print("approval email hook failed: %s" % e)
+    threading.Thread(target=_go, daemon=True).start()
+
+
+def _split(tickets):
+    tickets.sort(key=lambda t: t["_sort"], reverse=True)
+    res = {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
+           "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+    for t in res["open"]:
+        if t.get("approve") and t.get("id"):
+            est = estimate_for(t["id"])
+            t["est_id"] = est["id"] if est else None
+            t["amount"] = est["total"] if est else ""
+    return res
+
+
+def lookup_number(number, phone):
+    """Return the one ticket with this work order number, or None."""
+    n = re.sub(r"\D", "", number or "")
+    if not n:
+        return None
+    rows = _get("tickets", number=n).get("tickets") or []
+    rows = [t for t in rows if str(t.get("number")) == n]
+    if rows:
+        try:
+            cust = _get("customers/%s" % rows[0].get("customer_id"))
+            cust = cust.get("customer") or cust
+        except Exception:
+            return None
+        if digits(phone) not in _phones(cust):
+            return None
+    return _split([_ticket(t) for t in rows[:1]]) if rows else None
+
+
+def lookup(last, first, phone):
     """Return {"open": [...], "done": [...]} (newest first) or None when nothing matches.
 
     A customer can have several items in the shop, so every open ticket is listed;
     finished tickets are limited to the most recent few."""
-    customers = find_customers(last, phone)
+    customers = [c for c in find_by_name(last, first) if digits(phone) in _phones(c)]
     if not customers:
         return None
     seen, tickets = set(), []
@@ -143,15 +250,10 @@ def lookup(last, phone):
                 if t.get("id", t.get("number")) in seen:
                     continue
                 seen.add(t.get("id", t.get("number")))
-                tickets.append({"number": t.get("number"), "subject": (t.get("subject") or "").strip(),
-                                "status": (t.get("status") or "").strip(),
-                                "created": _date(t.get("created_at")), "updated": _date(t.get("updated_at")),
-                                "_sort": t.get("created_at") or ""})
+                tickets.append(_ticket(t))
             if page >= int((data.get("meta") or {}).get("total_pages") or 1) or not rows:
                 break
-    tickets.sort(key=lambda t: t["_sort"], reverse=True)
-    return {"open": [t for t in tickets if not is_done(t["status"])][:MAX_OPEN],
-            "done": [t for t in tickets if is_done(t["status"])][:MAX_DONE]}
+    return _split(tickets)
 
 
 # ---- new service ticket -------------------------------------------------

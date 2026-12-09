@@ -36,6 +36,7 @@
 <p>Tek Media Group repairs the {{ m.name }} in our Burbank, CA clean room. We restore and rebuild lenses damaged by wear and tear, focus and communication problems, impact, sand, salt damage or moisture, from minor cleanings to major overhauls.</p>
 <p>Start your repair online below, or call <a href="tel:+18182444440">(818) 244-4440</a>.</p>
 {% if info %}<p class="mi-jump"><a href="#error-codes">{{ m.name }} {{ info.title }} &darr;</a></p>{% endif %}
+{% if bull %}<p class="mi-jump"><a href="#bulletins">{{ m.name }} bulletins and solutions &darr;</a></p>{% endif %}
 {% if flow %}<p class="mi-jump"><a href="#troubleshooting">{{ m.name }} troubleshooting flowchart &darr;</a></p>{% endif %}
 </div>
 
@@ -81,6 +82,22 @@
 {% endfor %}{% if info.note %}<p class="mi-note">{{ info.note }}</p>
 {% endif %}<p class="mi-src">Source: {{ info.source }}</p>
 <p>Seeing something that is not listed here? Write down exactly what the lens shows and put it in your service ticket.</p>
+</div>
+{% endif %}
+
+{% if bull %}
+<div class="lm-card" id="bulletins">
+<h2>{{ m.name }} bulletins and solutions</h2>
+{% if bull.image %}<img class="bl-img" src="{{ bull.image[0] }}" alt="{{ bull.image[1] }}" loading="lazy" width="640" height="360">{% endif %}
+<p>{{ bull.intro }}</p>
+{% for title, what, todo in bull.entries %}<details class="bl-item"><summary>{{ title }}</summary>
+<p><strong>What is happening:</strong> {{ what }}</p>
+<p><strong>What to do:</strong> {{ todo }}</p>
+</details>
+{% endfor %}{% if bull.stop %}<div class="bl-stop"><strong>When to stop and send it in</strong><ul>{% for x in bull.stop %}<li>{{ x }}</li>{% endfor %}</ul></div>
+{% endif %}<p class="mi-src">Source: {{ bull.source }}</p>
+{% if bull.family %}<p class="mi-src">Same notes apply to: {% for s, n in bull.family %}<a href="/lens-repair/{{ b.slug }}/{{ s }}#bulletins">{{ n }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</p>{% endif %}
+<p><a href="/start-ticket?model={{ m.name|urlencode }}">Start a free estimate for the {{ m.name }} &rarr;</a></p>
 </div>
 {% endif %}
 

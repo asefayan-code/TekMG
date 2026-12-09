@@ -54,8 +54,25 @@
 .st-ck input{width:22px;height:22px;flex:none;margin:1px 0 0}
 .st button{width:100%;min-height:52px;border:0;border-radius:50px;background:#15803d;color:#fff;font-size:1.05rem;font-weight:700;font-family:inherit;cursor:pointer}
 .st button:hover{background:#166534}
+.st-svc{display:flex;flex-wrap:wrap;gap:4px 28px}.st-svc legend{flex-basis:100%}.st-svc .st-ck{margin:0 0 12px!important}
 .st-note{font-size:.85rem;color:#555;margin:10px 0 0;text-align:center}
 @media(min-width:700px){.st-pair{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;align-items:stretch}.st-grid{grid-template-columns:1fr 1fr}.st-wide{grid-column:1/-1}.st-3{grid-template-columns:2fr 1fr 1fr}}
+
+.st-alert{background:#fff4d6;border:1px solid #f0c75e;border-left:6px solid #e08a00;border-radius:10px;padding:12px 14px;margin:0 0 12px;color:#5a3b00;font-size:1.05rem;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.ship{background:#fff;border:1px solid #dfe6ee;border-radius:14px;padding:18px 16px;margin:16px 0 0}
+.ship h2{font-size:1.15rem;color:#0f3d62;margin:0 0 8px}
+.ship ol{margin:0 0 10px;padding-left:22px;color:#333}.ship li{margin:0 0 6px}
+.slip{background:#fff;border:2px dashed #0f3d62;border-radius:14px;padding:18px 16px;margin:16px 0 0}
+.slip-top{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:2px solid #0f3d62;padding-bottom:10px;margin-bottom:12px;font-weight:700;color:#0f3d62;text-align:right}
+.slip-top span{font-weight:400;color:#555;font-size:.9rem}
+.slip-wo{border:3px solid #111;border-radius:10px;padding:10px 14px;margin:0 0 12px;text-align:center}
+.slip-wo small{display:block;font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:#333}
+.slip-wo b{display:block;font-size:2.2rem;line-height:1.2;color:#111}
+.slip h3{font-size:.95rem;color:#0f3d62;margin:12px 0 4px;text-transform:uppercase;letter-spacing:.04em}
+.slip p{margin:0 0 6px;color:#222}
+.slip-note{font-size:.9rem;color:#444;margin-top:12px!important}
+@media(min-width:700px){.slip-two{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}.ship,.slip{padding:22px 26px}}
+@media print{.ship{border:0;padding:0}.slip{page-break-before:always;break-before:page;border:2px dashed #000}.slip-wo{-webkit-print-color-adjust:exact;print-color-adjust:exact}body.print-slip .st>*:not(.slip){display:none!important}body.print-slip .slip{page-break-before:avoid;break-before:avoid}}
 </style>{% endblock %}
 {% block content %}
 <div class="st">
@@ -79,9 +96,9 @@
 <div><h2>Your information</h2><p>{{ form.firstname }} {{ form.lastname }}{% if form.business_name %}<br>{{ form.business_name }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p>
 <p>We will contact you by {{ contact|join(' and ') }}.</p></div>
 <div><h2>What to do next</h2>
-{% if service_request == 'Shipping' %}<p>Ship your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Put a copy of this page in the box, or write your work order number on it.</p>
-{% elif service_request == 'Walk-in' %}<p>Bring your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p>Mon-Fri: 8:30 AM &ndash; 5:00 PM<br>Sat-Sun-Holidays: By appointment only</p><p>Bring this page or your work order number.</p>
-{% else %}<p>We will contact you to set up your pickup.</p><p>Keep this page with your equipment for the driver.</p>{% endif %}
+{% if service_request == 'Shipping' %}<p>Ship your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and put it in the box with your equipment.</p>
+{% elif service_request == 'Walk-in' %}<p>Bring your equipment to:<br><b>Tek Media Group</b><br>711 South Victory Blvd.<br>Burbank CA, 91502</p><p><b>Business hours</b><br>Mon-Fri: 8:30 AM &ndash; 5:00 PM<br>Sat-Sun-Holidays: By appointment only</p><p>We understand our business hours might not be convenient for you. That is why we offer pickup and delivery services, and we accommodate walk-ins before and after hours, including most holidays, if an appointment is made. To make an appointment, call (818) 244-4440.</p><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and bring it with your equipment.</p>
+{% else %}<div class="st-alert" role="status"><b>Someone from our team will contact you with an available pickup date and time.</b></div><p><b>&#10140;</b> <i class="fas fa-box" aria-hidden="true"></i> Print the packing slip below and keep it with your equipment for the driver.</p>{% endif %}
 </div>
 </div>
 {% if box %}<p><b>Original shipping box requested.</b> Original shipping boxes are purchasable, if available from Bang &amp; Olufsen.{% if flat %} Cost is $55.00.{% endif %}</p>
@@ -89,6 +106,30 @@
 <p class="wo-foot">Tek Media Group &middot; 711 South Victory Blvd., Burbank CA, 91502 &middot; (818) 244-4440 &middot; as@tekmg.com</p>
 <div class="wo-actions"><button type="button" onclick="window.print()">Print this page</button><a href="/ticket-status">Check on Your Repair Status</a></div>
 </div>
+{% if mailto %}
+<div class="ship">
+<h2>{{ {'Shipping':'Shipping','Pickup and delivery':'Pickup','Walk-in':'Walk-in'}[service_request] }} instructions</h2>
+<ol>{% for step in ship_steps %}<li>{{ step }}</li>{% endfor %}</ol>
+{% if service_request == 'Shipping' %}<p><b>Ship to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>{% elif service_request == 'Walk-in' %}<p><b>Bring to:</b> Tek Media Group, 711 South Victory Blvd., Burbank CA, 91502</p>{% else %}<div class="st-alert" role="status"><b>Someone from our team will contact you with an available pickup date and time.</b></div>{% endif %}
+<p>You can print this page or email it to yourself.</p>
+</div>
+<div class="slip" id="packingSlip">
+<div class="slip-top"><img src="/images/logo.png" alt="Tek Media Group" width="150"><div>PACKING SLIP &ndash; {{ {"Shipping":"PUT INSIDE THE BOX","Pickup and delivery":"KEEP WITH THE EQUIPMENT","Walk-in":"BRING WITH YOUR EQUIPMENT"}[service_request] }}<br><span>{{ today }}</span></div></div>
+<div class="slip-wo"><small>Work order number{{ '' if numbers|length == 1 else 's' }}</small><b>{% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}</b></div>
+<div class="slip-two">
+<div><h3>{{ {"Shipping":"Ship to","Pickup and delivery":"Deliver to","Walk-in":"Bring to"}[service_request] }}</h3><p><b>Tek Media Group</b><br>ATTN: Work Order {% for n in numbers %}#{{ n }}{{ ', ' if not loop.last }}{% endfor %}<br>711 South Victory Blvd.<br>Burbank CA, 91502<br>(818) 244-4440</p></div>
+<div><h3>{{ {"Shipping":"From","Pickup and delivery":"Pickup from","Walk-in":"Customer"}[service_request] }}</h3><p><b>{{ form.firstname }} {{ form.lastname }}</b>{% if form.business_name %}<br>{{ form.business_name }}{% endif %}{% if form.address %}<br>{{ form.address }}{% endif %}{% if form.city or form.state or form.zip %}<br>{{ form.city }}{{ ', ' if form.city and form.state }}{{ form.state }} {{ form.zip }}{% endif %}<br>{{ form.phone }}<br>{{ form.email }}</p></div>
+</div>
+<h3>Equipment</h3>
+<table class="wo-t">
+<thead><tr><th>Work order</th><th>Equipment</th><th>Serial number</th><th>Issue</th></tr></thead>
+<tbody>{% for it in items %}<tr><td data-l="Work order"><b>#{{ numbers[loop.index0] }}</b></td><td data-l="Equipment">{{ it.brand }} {{ it.model }}<br><small>{{ it.type }}</small></td><td data-l="Serial number">{{ it.serial or 'Not given' }}</td><td data-l="Issue">{{ it.issue }}</td></tr>{% endfor %}</tbody>
+</table>
+<p class="slip-note">&#10003; Estimates are free. Questions? (818) 244-4440 &middot; as@tekmg.com</p>
+<div class="wo-actions"><button type="button" onclick="printSlip()">Print packing slip</button><a href="{{ mailto }}">Email it to myself</a></div>
+</div>
+<script>function printSlip(){document.body.classList.add('print-slip');window.onafterprint=function(){document.body.classList.remove('print-slip')};window.print();}</script>
+{% endif %}
 {% endif %}
 {% else %}
 <h1>Start a New Service Ticket</h1>
@@ -98,6 +139,11 @@
 <form method="post" action="/start-ticket" autocomplete="on">
 <div class="st-hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
 <input type="hidden" name="ft" value="{{ ft }}">
+<fieldset class="st-svc"><legend>Service Request <i style="font-style:normal;color:#b42318">*</i></legend>
+<label class="st-ck"><input type="radio" name="service_request" value="Shipping" required{% if service_request == 'Shipping' %} checked{% endif %}> Shipping</label>
+<label class="st-ck"><input type="radio" name="service_request" value="Pickup and delivery"{% if service_request == 'Pickup and delivery' %} checked{% endif %}> Pickup and delivery</label>
+<label class="st-ck"><input type="radio" name="service_request" value="Walk-in"{% if service_request == 'Walk-in' %} checked{% endif %}> Walk-ins</label>
+</fieldset>
 <fieldset><legend>Your information</legend>
 <div class="st-grid">
 <div><label for="stFirst">First name <i>*</i></label><input id="stFirst" name="firstname" type="text" required maxlength="60" autocomplete="given-name" value="{{ form.firstname }}"></div>
@@ -114,7 +160,7 @@
 </fieldset>
 <fieldset><legend>Address</legend>
 <div class="st-grid">
-<div class="st-wide"><label for="stA1">Address</label><input id="stA1" name="address" type="text" maxlength="120" autocomplete="address-line1" placeholder="Street address or P.O. Box" value="{{ form.address }}"></div>
+<div class="st-wide"><label for="stA1">Address</label><input id="stA1" name="address" type="text" maxlength="120" autocomplete="off" placeholder="Street address or P.O. Box" value="{{ form.address }}"></div>
 </div>
 <div class="st-grid st-3">
 <div><label for="stCity">City</label><input id="stCity" name="city" type="text" maxlength="60" autocomplete="address-level2" value="{{ form.city }}"></div>
@@ -128,7 +174,7 @@
 <div class="st-grid">
 <div><label>Equipment type <i>*</i></label><select name="equip_type" required>
 <option value="">Select</option>{% for e in equip_types %}<option{% if it.type == e %} selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
-<div><label>Brand <i>*</i></label><select data-brand-pick hidden aria-label="Brand"></select><input name="equip_brand" data-brand type="text" required maxlength="60" placeholder="Brand name" value="{{ it.brand }}"></div>
+<div><label>Brand <i>*</i></label><input name="equip_brand" data-brand type="text" required maxlength="60" autocomplete="off" autocapitalize="words" placeholder="Brand name" value="{{ it.brand }}"></div>
 <div><label>Model <i>*</i></label><input name="equip_model" type="text" required maxlength="80" placeholder="Model name or number" value="{{ it.model }}"></div>
 <div><label>Serial number</label><input name="equip_serial" type="text" maxlength="60" placeholder="If you have it" value="{{ it.serial }}"></div>
 <div class="st-wide"><label>Issue <i>*</i></label><textarea name="equip_issue" required maxlength="1500" rows="4" placeholder="Tell us what is wrong">{{ it.issue }}</textarea></div>
@@ -142,16 +188,10 @@
 <p class="st-consent" style="font-size:.9rem">After you submit this form you pay securely with Apple Pay, Google Pay or PayPal.</p>
 </fieldset>{% endif %}
 <button type="button" class="st-add" id="stAdd">+ Add another item</button>
-<div class="st-pair">
 <fieldset><legend>How we contact you</legend>
 <label class="st-ck"><input type="checkbox" name="contact_email" value="1"{% if not form or form.contact_email %} checked{% endif %}> Email</label>
+<label class="st-ck"><input type="checkbox" name="contact_phone" value="1"{% if form.contact_phone %} checked{% endif %}> Phone</label>
 </fieldset>
-<fieldset><legend>Service Request <i style="font-style:normal;color:#b42318">*</i></legend>
-<label class="st-ck"><input type="radio" name="service_request" value="Shipping" required{% if service_request == 'Shipping' %} checked{% endif %}> Shipping</label>
-<label class="st-ck"><input type="radio" name="service_request" value="Pickup and delivery"{% if service_request == 'Pickup and delivery' %} checked{% endif %}> Pickup and delivery</label>
-<label class="st-ck"><input type="radio" name="service_request" value="Walk-in"{% if service_request == 'Walk-in' %} checked{% endif %}> Walk-ins</label>
-</fieldset>
-</div>
 <button type="submit" id="stGo">Start Service Ticket</button>
 </form>
 <script>
@@ -160,20 +200,15 @@ function all(){return document.querySelectorAll('[data-item]')}
 function renum(){var a=all();a.forEach(function(f,i){f.querySelector('[data-num]').textContent=a.length>1?(i+1):'';f.querySelector('[data-rm]').hidden=(i===0)});add.hidden=a.length>=MAX}
 add.addEventListener('click',function(){var a=all(),c=a[0].cloneNode(true);c.querySelectorAll('input,textarea').forEach(function(e){e.value=''});c.querySelectorAll('select').forEach(function(e){e.selectedIndex=0});a[a.length-1].after(c);setup(c,false);renum();c.querySelector('select').focus()});
 var BR={{ brands_by_type|tojson }};
-function setup(item,keep){var ty=item.querySelector('[name=equip_type]').value,pick=item.querySelector('[data-brand-pick]'),inp=item.querySelector('[data-brand]'),list=BR[ty]||[],cur=keep?inp.value:'';
-pick.innerHTML='';
-if(!ty){var o=document.createElement('option');o.value='';o.textContent='Choose equipment type first';pick.appendChild(o);pick.hidden=false;pick.required=true;pick.disabled=true;inp.value=cur;inp.hidden=true;return}
-pick.disabled=false;
-if(!list.length){pick.hidden=true;pick.required=false;inp.hidden=false;inp.value=cur;return}
-[''].concat(list,['Other']).forEach(function(b){var o=document.createElement('option');o.value=b;o.textContent=b||'Select';pick.appendChild(o)});
-pick.hidden=false;pick.required=true;
-if(list.length===1)cur=list[0];
-if(cur&&list.indexOf(cur)>=0){pick.value=cur;inp.value=cur;inp.hidden=true}
-else if(cur){pick.value='Other';inp.value=cur;inp.hidden=false}
-else{pick.value='';inp.value='';inp.hidden=true}}
+function setup(item,keep){var ty=item.querySelector('[name=equip_type]').value,inp=item.querySelector('[data-brand]'),list=BR[ty]||[],cur=keep?inp.value:'';
+inp.setAttribute('data-brands',JSON.stringify(list));inp._typed=cur;
+if(!ty){inp.value='';inp.disabled=true;inp.placeholder='Choose equipment type first';return}
+inp.disabled=false;inp.placeholder='Start typing the brand';
+if(list.length===1&&!cur)cur=list[0];
+inp.value=cur}
 document.addEventListener('change',function(e){var item=e.target.closest('[data-item]');if(!item)return;
 if(e.target.name==='equip_type')setup(item,false);
-if(e.target.matches('[data-brand-pick]')){var inp=item.querySelector('[data-brand]');if(e.target.value==='Other'){inp.value='';inp.hidden=false;inp.focus()}else{inp.value=e.target.value;inp.hidden=true}}});
+});
 all().forEach(function(i){setup(i,true)});
 var box=document.getElementById('stBox');
 function boxShow(){if(!box)return;var bo=false;all().forEach(function(i){if(i.querySelector('[name=equip_type]').value==='Bang & Olufsen')bo=true});var sh=document.querySelector('[name=service_request]:checked');bo=bo&&sh&&sh.value==='Shipping';box.hidden=!bo;if(!bo)box.querySelector('input').checked=false}
@@ -183,4 +218,6 @@ var f=document.querySelector('.st form');f.addEventListener('submit',function(){
 </script>
 {% endif %}
 </div>
+<script src="/model-suggest.js" defer></script>
+<script src="/address-suggest.js" defer></script>
 {% endblock %}
