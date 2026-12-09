@@ -14,6 +14,7 @@ from sitesearch import search as site_search
 import ticketlookup
 import formguard
 import boxpay
+import dashlead
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
@@ -515,6 +516,7 @@ def start_ticket():
                 made = ticketlookup.create_tickets(
                     cust, items, service, contact, box_request=box,
                     box_note="SHIPPING BOX $75.00 - PAYMENT PENDING (customer sent to checkout)" if paybox else "")
+                dashlead.new_lead("Service request", "%s %s" % (cust["firstname"], cust["lastname"]), cust.get("phone", ""))
                 if paybox:
                     try:
                         sess = boxpay.create_session(request.url_root.rstrip("/").replace("http://", "https://"),
@@ -752,6 +754,7 @@ def estimate():
                     if len(phone) >= 10:
                         lead["phone"] = val("phone", 20)
                     ticketlookup._post("leads", lead)
+                    dashlead.new_lead("Quick estimate", full, (val("phone", 20) + " " + email).strip())
                     _text_owner("Quick estimate request\nEquipment: %s - %s\nIssue: %s\nContact: %s"
                                 % (data["equip_type"], full, data["issue"], (val("phone", 20) + " " + email).strip()))
                     ctx.update(step=3)
