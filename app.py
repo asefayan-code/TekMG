@@ -359,7 +359,7 @@ BRANDS_BY_TYPE = {
                                           "Boston Acoustics", "Harman Kardon", "Kenwood", "NAD", "Nakamichi", "Onkyo",
                                           "Sansui", "Scott", "Sony", "Technics", "Yamaha"],
     "Reel-to-Reel": ["Studer", "Revox", "Akai", "Teac", "Tascam", "Aiwa", "Nagra", "Nakamichi", "Pioneer", "Sony",
-                     "Technics", "Wilcox-Gay"],
+                     "Technics", "Wilcox-Gay", "Ampex", "Otari", "Fostex", "Uher", "Tandberg"],
     "Bang & Olufsen": ["Bang & Olufsen"],
     "Other": [],
 }
