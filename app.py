@@ -220,6 +220,8 @@ PAGES = {
     "bang-olufsen/beosound-9000": "bang-olufsen-beosound-9000.html",
     "bang-olufsen/authorized_beolab_5_repair_service": "bang-olufsen-beolab-beovox.html",
     "bang-olufsen/beolab-5": "bang-olufsen-beolab-5.html",
+    "bang-olufsen/beolab-1": "bang-olufsen-beolab-1.html",
+    "bang-olufsen/beolab-8000": "bang-olufsen-beolab-8000.html",
 }
 
 # Old tekmg.com addresses -> new pages (permanent redirect)
@@ -922,6 +924,8 @@ def llms():
         "- [Beosound 9000 repair](https://tekmg.com/bang-olufsen/beosound-9000): Bang & Olufsen Beosound 9000 multi-CD player repair; CD not reading, sledge and glass door stuck, Cleaning Required message, laser replacement, motor and clamp repair; free estimates\n"
         "- [BeoLab and Beovox speaker repair](https://tekmg.com/bang-olufsen/Authorized_Beolab_5_Repair_Service): every Bang & Olufsen BeoLab and Beovox speaker on one page; pick a model to request service; free estimates\n"
         "- [BeoLab 5 repair](https://tekmg.com/bang-olufsen/beolab-5): BeoLab 5 red protection light, no bass, ICEpower amplifier, acoustic lens and driver repair; free estimates\n"
+        "- [BeoLab 8000 repair](https://tekmg.com/bang-olufsen/beolab-8000): BeoLab 8000 active speaker no sound, protection light, amplifier, power supply and driver repair; free estimates\n"
+        "- [BeoLab 1 repair](https://tekmg.com/bang-olufsen/beolab-1): BeoLab 1 active speaker no sound, protection light, amplifier, power supply and driver repair; free estimates\n"
         "- [Hi-fi audio repair](https://tekmg.com/hifi-audio): McIntosh, Marantz, Mark Levinson, Denon, Luxman, Nakamichi and other high-end and vintage receivers, amplifiers and preamps; free estimates\n"
         "- [Studer reel-to-reel repair](https://tekmg.com/reel-to-reel/studer): Studer J37, A62, C37, A80, A810, A807, A820, A812, A816, A827 and A721 tape machines\n"
         "- [Aiwa reel-to-reel](https://tekmg.com/reel-to-reel/aiwa): Aiwa TPR-10, X-300/X-500/X-700, TPD-10A and AD-1250U/AD-1650U reel-to-reel recorders\n"

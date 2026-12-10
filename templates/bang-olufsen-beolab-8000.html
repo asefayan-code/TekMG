@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}BeoLab 8000 Repair | Bang & Olufsen | Tek Media Group{% endblock %}
+{% block desc %}BeoLab 8000 repair: no sound, protection light, amplifier and power supply faults, drivers and connection problems. Authorized Bang & Olufsen service, free estimates, nationwide.{% endblock %}
+{% block canon %}/bang-olufsen/beolab-8000{% endblock %}
+{% block head %}
+<script type="application/ld+json">
+{% raw %}{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Bang & Olufsen BeoLab 8000 Repair","serviceType":"BeoLab 8000 speaker repair","provider":{"@type":"LocalBusiness","name":"Tek Media Group","url":"https://tekmg.com/","telephone":"+1-818-244-4440","address":{"@type":"PostalAddress","streetAddress":"711 South Victory Blvd","addressLocality":"Burbank","addressRegion":"CA","postalCode":"91502","addressCountry":"US"}},"areaServed":"US","url":"https://tekmg.com/bang-olufsen/beolab-8000"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tekmg.com/"},{"@type":"ListItem","position":2,"name":"Bang & Olufsen Service","item":"https://tekmg.com/bang-olufsen"},{"@type":"ListItem","position":3,"name":"BeoLab & Beovox Repair","item":"https://tekmg.com/bang-olufsen/Authorized_Beolab_5_Repair_Service"},{"@type":"ListItem","position":4,"name":"BeoLab 8000 Repair","item":"https://tekmg.com/bang-olufsen/beolab-8000"}]}]}{% endraw %}
+</script>
+{% include "_bo_css.html" %}
+{% endblock %}
+{% block content %}
+{% set tick = '/start-ticket' %}
+<div class="bo">
+{% set crumbs = [('Home','/'),('Bang &amp; Olufsen Service','/bang-olufsen'),('BeoLab &amp; Beovox','/bang-olufsen/Authorized_Beolab_5_Repair_Service'),('BeoLab 8000','/bang-olufsen/beolab-8000')] %}
+{% include "_bo_crumbs.html" %}
+
+<section class="bo-hero tv" style="padding:56px 0 50px">
+  <div class="bo-wrap">
+    <div class="bo-eyebrow">Authorized Service &middot; Nationwide</div>
+    <h1>BeoLab <b>8000</b> Repair</h1>
+    <p class="bo-lead">Bang &amp; Olufsen BeoLab 8000 active speakers: no sound, protection mode, hum and driver faults. We repair BeoLab 8000 speakers.</p>
+    <div class="bo-btns"><a class="bo-btn" href="/bang-olufsen/Authorized_Beolab_5_Repair_Service">All BeoLab &amp; Beovox</a></div>
+  </div>
+</section>
+
+<section class="bo-sec">
+  <div class="bo-wrap">
+    <div class="bo-head"><div class="bo-eyebrow">What We Do</div><h2>Common BeoLab 8000 <b>repairs.</b></h2></div>
+    <div class="b9-svc">
+      <div><b>01</b><h3>Amplifier &amp; power supply</h3><p>No sound, protection light or a dead speaker: we diagnose the built-in amplifier and power supply and repair or replace the failed parts.</p></div>
+      <div><b>02</b><h3>Drivers &amp; crossover</h3><p>Distortion, crackling or no bass: driver repair and replacement, surround and voice coil checks, crossover check.</p></div>
+      <div><b>03</b><h3>Connections &amp; link cable</h3><p>One speaker silent, hum or intermittent sound: input and link cable, connector and signal path checks.</p></div>
+      <div><b>04</b><h3>Cabinet &amp; finish</h3><p>Damaged grille, cracked cabinet parts or worn finish repaired.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="bo-sec bo-alt">
+  <div class="bo-wrap" style="max-width:900px">
+    <div class="bo-head"><div class="bo-eyebrow">Troubleshooting</div><h2>Symptom &amp; <b>solution.</b></h2></div>
+    <table class="b9-t">
+      <thead><tr><th>Symptom</th><th>Repair solution</th></tr></thead>
+      <tbody>
+        <tr><td>No sound or protection light</td><td>Diagnose the amplifier and protection circuit; repair the power supply and output stage</td></tr>
+        <tr><td>No bass response</td><td>Check and replace the woofer; test the amplifier and crossover</td></tr>
+        <tr><td>One speaker not working</td><td>Check the link cable, connectors and the amplifier of that speaker</td></tr>
+        <tr><td>Hum or noise</td><td>Power supply and capacitor service; ground and signal path check</td></tr>
+        <tr><td>Crackling or distortion</td><td>Driver repair or replacement; check connections</td></tr>
+        <tr><td>Physical damage</td><td>Repair grille, cabinet parts or finish</td></tr>
+      </tbody>
+    </table>
+    <div class="b9-warn">
+      <h3>Handle with care</h3>
+      <ul>
+        <li>BeoLab 8000 contains active, mains-connected amplification. Never open one without proper ESD protection.</li>
+        <li>Unplug both speakers before connecting or disconnecting any cable.</li>
+        <li>Many internal repairs need B&amp;O service tools, which is why this work belongs with an authorized service center.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="bo-band">
+  <div class="bo-wrap">
+    <div class="bo-eyebrow" style="color:#ff6b81">Nationwide service</div>
+    <h2>Bring your BeoLab 8000 <b>back to life.</b></h2>
+    <p>Free estimates. Walk in, ship it to us, or use pickup and delivery from San Francisco to San Diego.</p>
+    <div class="bo-btns"><a class="bo-btn" href="/bang-olufsen">Back to Bang &amp; Olufsen</a></div>
+  </div>
+</section>
+
+{% set page_url='/bang-olufsen/beolab-8000' %}{% set page_name='BeoLab 8000 Repair' %}
+{% set faqs = [('Why does my BeoLab 8000 have no sound or a protection light?','The built-in amplifier protection has usually tripped. Causes include an amplifier or power supply fault or a failed driver. We diagnose and repair these.'),('Can you repair a single BeoLab 8000 speaker?','Yes. We repair one or both speakers and test the pair together.'),('Do you repair BeoLab 8000 nationwide?','Yes. Walk in, ship it to us, or use pickup and delivery from San Francisco to San Diego. Free estimates.')] %}
+{% set faq_ld = [] %}{% for q,a in faqs %}{% set _ = faq_ld.append({'@type':'Question','name':q|striptags|replace('&amp;','&'),'acceptedAnswer':{'@type':'Answer','text':a|striptags|replace('&amp;','&')}}) %}{% endfor %}
+{% include "_bo_faq.html" %}
+</div>
+{% endblock %}

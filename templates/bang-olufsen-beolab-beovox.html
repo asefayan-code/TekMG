@@ -71,7 +71,7 @@
     <div class="ms-group">
       <h3>{{ title|safe }}</h3>
       <div class="bo-sub">{{ sub }}</div>
-      <div class="ms-chips">{% for m in models %}<a href="{{ tick }}">{{ m }}</a>{% endfor %}</div>
+      <div class="ms-chips">{% for m in models %}<a href="{% if m == 'BeoLab 1' %}/bang-olufsen/beolab-1{% elif m == 'BeoLab 8000' %}/bang-olufsen/beolab-8000{% else %}{{ tick }}{% endif %}">{{ m }}</a>{% endfor %}</div>
     </div>
     {% endfor %}
 
