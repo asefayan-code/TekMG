@@ -218,12 +218,13 @@ PAGES = {
     "bang-olufsen/beovision-tv": "bang-olufsen-beovision-tv.html",
     "bang-olufsen/beosound-beocenter": "bang-olufsen-beosound-beocenter.html",
     "bang-olufsen/beosound-9000": "bang-olufsen-beosound-9000.html",
-    "bang-olufsen/beolab-beovox": "bang-olufsen-beolab-beovox.html",
+    "bang-olufsen/authorized_beolab_5_repair_service": "bang-olufsen-beolab-beovox.html",
     "bang-olufsen/beolab-5": "bang-olufsen-beolab-5.html",
 }
 
 # Old tekmg.com addresses -> new pages (permanent redirect)
 REDIRECTS = {
+    "bang-olufsen/beolab-beovox": "/bang-olufsen/Authorized_Beolab_5_Repair_Service",
     "home.html": "/",
     "terms.aspx": "/terms",
     "capacitor-replacement.aspx": "/capacitor-replacement",
@@ -919,7 +920,7 @@ def llms():
         "- [Beovision TV repair](https://tekmg.com/bang-olufsen/beovision-tv): Bang & Olufsen Beovision TV repair, warranty and non-warranty; Harmony, Eclipse, Avant, Horizon, BeoVision 11, 14, 10, 8, 7, 6 and 4; common faults listed per model; free estimates\n"
         "- [Beosound and Beocenter repair](https://tekmg.com/bang-olufsen/beosound-beocenter): every Bang & Olufsen Beosound and Beocenter model on one page; pick a model to request service; free estimates\n"
         "- [Beosound 9000 repair](https://tekmg.com/bang-olufsen/beosound-9000): Bang & Olufsen Beosound 9000 multi-CD player repair; CD not reading, sledge and glass door stuck, Cleaning Required message, laser replacement, motor and clamp repair; free estimates\n"
-        "- [BeoLab and Beovox speaker repair](https://tekmg.com/bang-olufsen/beolab-beovox): every Bang & Olufsen BeoLab and Beovox speaker on one page; pick a model to request service; free estimates\n"
+        "- [BeoLab and Beovox speaker repair](https://tekmg.com/bang-olufsen/Authorized_Beolab_5_Repair_Service): every Bang & Olufsen BeoLab and Beovox speaker on one page; pick a model to request service; free estimates\n"
         "- [BeoLab 5 repair](https://tekmg.com/bang-olufsen/beolab-5): BeoLab 5 red protection light, no bass, ICEpower amplifier, acoustic lens and driver repair; free estimates\n"
         "- [Hi-fi audio repair](https://tekmg.com/hifi-audio): McIntosh, Marantz, Mark Levinson, Denon, Luxman, Nakamichi and other high-end and vintage receivers, amplifiers and preamps; free estimates\n"
         "- [Studer reel-to-reel repair](https://tekmg.com/reel-to-reel/studer): Studer J37, A62, C37, A80, A810, A807, A820, A812, A816, A827 and A721 tape machines\n"

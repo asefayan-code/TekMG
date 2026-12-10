@@ -1,10 +1,10 @@
 {% extends "base.html" %}
 {% block title %}BeoLab & Beovox Speaker Repair | Bang & Olufsen | Tek Media Group{% endblock %}
 {% block desc %}Repair for every Bang & Olufsen BeoLab and Beovox speaker, including BeoLab 5. Pick your model to request service. Free estimates, nationwide.{% endblock %}
-{% block canon %}/bang-olufsen/beolab-beovox{% endblock %}
+{% block canon %}/bang-olufsen/Authorized_Beolab_5_Repair_Service{% endblock %}
 {% block head %}
 <script type="application/ld+json">
-{% raw %}{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Bang & Olufsen BeoLab and Beovox Speaker Repair","serviceType":"Bang & Olufsen speaker repair","description":"Repair and restoration of Bang & Olufsen BeoLab active speakers and Beovox passive speakers, including BeoLab 5, BeoLab 8000, BeoLab Penta, BeoLab 18 and BeoLab 20.","provider":{"@type":"LocalBusiness","name":"Tek Media Group","url":"https://tekmg.com/","telephone":"+1-818-244-4440","address":{"@type":"PostalAddress","streetAddress":"711 South Victory Blvd","addressLocality":"Burbank","addressRegion":"CA","postalCode":"91502","addressCountry":"US"}},"areaServed":"US","url":"https://tekmg.com/bang-olufsen/beolab-beovox"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tekmg.com/"},{"@type":"ListItem","position":2,"name":"Bang & Olufsen Service","item":"https://tekmg.com/bang-olufsen"},{"@type":"ListItem","position":3,"name":"BeoLab & Beovox Repair","item":"https://tekmg.com/bang-olufsen/beolab-beovox"}]}]}{% endraw %}
+{% raw %}{"@context":"https://schema.org","@graph":[{"@type":"Service","name":"Bang & Olufsen BeoLab and Beovox Speaker Repair","serviceType":"Bang & Olufsen speaker repair","description":"Repair and restoration of Bang & Olufsen BeoLab active speakers and Beovox passive speakers, including BeoLab 5, BeoLab 8000, BeoLab Penta, BeoLab 18 and BeoLab 20.","provider":{"@type":"LocalBusiness","name":"Tek Media Group","url":"https://tekmg.com/","telephone":"+1-818-244-4440","address":{"@type":"PostalAddress","streetAddress":"711 South Victory Blvd","addressLocality":"Burbank","addressRegion":"CA","postalCode":"91502","addressCountry":"US"}},"areaServed":"US","url":"https://tekmg.com/bang-olufsen/Authorized_Beolab_5_Repair_Service"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tekmg.com/"},{"@type":"ListItem","position":2,"name":"Bang & Olufsen Service","item":"https://tekmg.com/bang-olufsen"},{"@type":"ListItem","position":3,"name":"BeoLab & Beovox Repair","item":"https://tekmg.com/bang-olufsen/Authorized_Beolab_5_Repair_Service"}]}]}{% endraw %}
 </script>
 {% include "_bo_css.html" %}
 {% endblock %}
@@ -22,7 +22,7 @@
  ('Classic Beovox','Beovox 500','Beovox 600','Beovox 901','Beovox 1000','Beovox 1100','Beovox 2500','Beovox 3000','Beovox 4000','Beovox 4500','Beovox 5000','Beovox 5700'),
 ] %}
 <div class="bo">
-{% set crumbs = [('Home','/'),('Bang &amp; Olufsen Service','/bang-olufsen'),('BeoLab &amp; Beovox','/bang-olufsen/beolab-beovox')] %}
+{% set crumbs = [('Home','/'),('Bang &amp; Olufsen Service','/bang-olufsen'),('BeoLab &amp; Beovox','/bang-olufsen/Authorized_Beolab_5_Repair_Service')] %}
 {% include "_bo_crumbs.html" %}
 
 <section class="bo-hero tv">
@@ -30,7 +30,7 @@
   <div class="bo-wrap">
     <div class="bo-eyebrow">Authorized Service &middot; Nationwide</div>
     <h1>BeoLab &amp; <b>Beovox</b> Speaker Repair</h1>
-    <p class="bo-lead">Every BeoLab and Beovox on one page. Pick your model and go straight to the service request. Walk in, ship it to us, or use pickup and delivery from San Francisco to San Diego.</p>
+    <p class="bo-lead">Every BeoLab and Beovox on one page. Pick your model and go straight to the service request. Walk in, ship it to us, or use pickup and delivery from San Francisco to San Diego. Free pickup and delivery from San Francisco and Las Vegas to San Diego.</p>
     <div class="bo-big">
       <label for="msModel">Choose your model to be serviced</label>
       <select id="msModel" aria-describedby="msHelp">
@@ -118,7 +118,7 @@
   </div>
 </section>
 
-{% set page_url='/bang-olufsen/beolab-beovox' %}{% set page_name='BeoLab and Beovox Speaker Repair' %}
+{% set page_url='/bang-olufsen/Authorized_Beolab_5_Repair_Service' %}{% set page_name='BeoLab and Beovox Speaker Repair' %}
 {% set faqs = [('What is the difference between BeoLab and Beovox?','BeoLab speakers are active, with built-in amplifiers. Beovox speakers are passive and need an external amplifier. We repair both.'),('Why is my BeoLab speaker silent or showing a red light?','A red light usually means the amplifier protection circuit has tripped. Causes include a failed amplifier module, power supply or driver. We diagnose and repair these.'),('Can you replace old foam surrounds?','Yes. Foam surrounds deteriorate over time, especially on speakers over 20 years old. We replace them and recone drivers where needed.'),('My model is not listed. Can you still repair it?','Probably. Start a service request and we will take a look.')] %}
 {% set faq_ld = [] %}{% for q,a in faqs %}{% set _ = faq_ld.append({'@type':'Question','name':q|striptags|replace('&amp;','&'),'acceptedAnswer':{'@type':'Answer','text':a|striptags|replace('&amp;','&')}}) %}{% endfor %}
 {% include "_bo_faq.html" %}
