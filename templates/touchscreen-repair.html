@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Touchscreen Monitor Repair | Elo, Planar, ViewSonic | Tek Media Group{% endblock %}
+{% block desc %}Touchscreen monitor repair for Elo, Planar, ViewSonic, Dell, HP, Samsung, LG, Sharp and NEC: touch not responding, ghost touch, cracked glass, no power. Free estimate. Nationwide mail-in.{% endblock %}
+{% block canon %}/touchscreen-repair{% endblock %}
+{% set faqs = [
+ ("Do you repair touchscreen monitors?","Yes. Tek Media Group at 711 South Victory Blvd, Burbank, CA 91502 repairs touchscreen monitors, kiosk and point-of-sale touch displays, interactive flat panels and open-frame touch monitors. Call (818) 244-4440."),
+ ("Which touchscreen brands do you repair?","Elo, Planar, ViewSonic, Dell, HP, Samsung, LG, Sharp, NEC, 3M MicroTouch, BenQ, SMART and Promethean. A brand or model that is not listed does not mean we do not work on it."),
+ ("What touchscreen problems do you fix?","Touch not responding, ghost or phantom touches, touch registering in the wrong place, dead zones, cracked touch glass, a touch controller the computer does not detect, plus display faults such as no power, a dark screen, lines and flicker."),
+ ("Which touch technologies do you work on?","Projected capacitive (PCAP), infrared (IR), surface acoustic wave (SAW) and resistive touchscreens."),
+ ("Do you charge for an estimate?","No. Every repair comes with a free estimate."),
+ ("Can I ship my touchscreen to you?","Yes. We work nationwide. Call (818) 244-4440 or start a service ticket and we will tell you how to send it. Shipping costs are not included in the estimate."),
+ ("What are your hours?","Monday through Friday, 8:30 AM to 5:00 PM Pacific Time. Weekends and after hours are by appointment only. Call (818) 244-4440.")
+] %}
+{% set brands = [
+ ("Elo touchscreen repair","Elo touch monitors, open-frame displays and interactive signage.",
+  ["Elo 1502L","Elo 1902L","Elo 2002L","Elo 2202L","Elo 2402L","Elo 2702L","Elo 3202L","Elo 4202L","Elo 4602L","Elo 5502L","Elo 7001L","Elo I-Series"]),
+ ("Planar touchscreen repair","Planar Helium desktop touch monitors and large-format touch displays.",
+  ["Planar Helium PCT2235","Planar Helium PCT2435","Planar Helium PCT2785"]),
+ ("ViewSonic touchscreen repair","ViewSonic TD touch monitors and ViewBoard interactive flat panels.",
+  ["ViewSonic TD2230","ViewSonic TD2455","ViewSonic TD2760","ViewSonic ViewBoard IFP series"]),
+ ("Dell and HP touchscreen repair","Desktop and retail touch monitors.",
+  ["Dell P2418HT","Dell P2424HT","HP E24t G4","HP E24t G5"]),
+ ("Samsung, LG, Sharp and NEC touch displays","Large interactive displays for meeting rooms, classrooms and signage.",
+  ["Samsung Flip","Samsung interactive displays","LG TR3 series","Sharp AQUOS BOARD","NEC MultiSync touch displays"]),
+ ("Other touchscreens","Kiosk, point-of-sale and classroom touch displays.",
+  ["3M MicroTouch","BenQ Board","SMART Board","Promethean ActivPanel"])
+] %}
+{% block head %}
+{% include "_lens_model_css.html" %}
+<style>
+.mon-badges{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}
+.mon-badges li{background:#f0f4fa;border:1px solid #cfdfed;border-radius:30px;padding:5px 12px;font-size:.9rem}
+.mon-items{list-style:none;margin:10px 0 0;padding:0;display:grid;grid-template-columns:1fr;gap:8px}
+.mon-items li{background:#f8fafd;border:1px solid #e2e8f0;border-radius:10px;padding:10px 12px;font-weight:500}
+.ts-note{background:#f0f4fa;border:1px solid #cfdfed;border-radius:10px;padding:12px 14px;margin:16px 0;font-weight:600;text-align:center}
+.ts-more{text-align:center;margin:16px 0}.ts-more a{color:#0f3d62;font-weight:700}
+@media(min-width:600px){.mon-items{grid-template-columns:1fr 1fr}}
+@media(min-width:900px){.mon-items{grid-template-columns:repeat(3,1fr)}}
+</style>
+{% set faqlist = [] %}{% for q,a in faqs %}{% set _ = faqlist.append({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}) %}{% endfor %}
+{% set models = [] %}{% for h,p,items in brands %}{% for i in items %}{% set _ = models.append(i) %}{% endfor %}{% endfor %}
+<script type="application/ld+json">
+{{ {"@context":"https://schema.org","@graph":[
+{"@type":"Service","@id":"https://tekmg.com/touchscreen-repair#service","name":"Touchscreen monitor repair","serviceType":"Touchscreen monitor repair","provider":{"@id":"https://tekmg.com/#business"},"areaServed":{"@type":"Country","name":"United States"},"url":"https://tekmg.com/touchscreen-repair","description":"Repair of touchscreen monitors, kiosk and point-of-sale touch displays and interactive flat panels. Free estimate. Shop in Burbank, CA with nationwide mail-in service."},
+{"@type":"FAQPage","@id":"https://tekmg.com/touchscreen-repair#faq","mainEntity":faqlist},
+{"@type":"ItemList","name":"Touchscreens we repair","itemListElement":models},
+{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://tekmg.com/"},{"@type":"ListItem","position":2,"name":"Touchscreen Repair","item":"https://tekmg.com/touchscreen-repair"}]}
+]}|tojson }}
+</script>
+{% endblock %}
+{% block content %}
+<div class="lm-wrap">
+<nav class="lm-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> &rsaquo; Touchscreen Repair</nav>
+<div class="lm-hero">
+<h1>Touchscreen Monitor Repair</h1>
+<p>Elo, Planar, ViewSonic, Dell, HP, Samsung, LG, Sharp, NEC and more. Nationwide.</p>
+</div>
+<div class="lm-banner">All repairs come with a free estimate</div>
+<div class="lm-go"><a href="/start-ticket">Start a Service Ticket &rarr;</a></div>
+
+<div class="lm-card">
+<h2>Touchscreen problems we repair</h2>
+<p>We repair touchscreen monitors, kiosk and point-of-sale touch displays, open-frame touch monitors and interactive flat panels, both the touch side and the display side.</p>
+<ul class="mon-badges">
+<li>Touch not responding</li><li>Ghost or phantom touches</li><li>Touch in the wrong place</li><li>Dead zones on the screen</li><li>Cracked touch glass</li><li>Touch controller not detected</li><li>No power or won't boot</li><li>Dark screen or backlight failure</li><li>Lines, flicker or artifacts</li><li>HDMI, DisplayPort or USB port repair</li>
+</ul>
+</div>
+
+<div class="lm-card">
+<h2>Touch technologies we service</h2>
+<ul class="mon-items">
+<li>Projected capacitive (PCAP)</li><li>Infrared (IR) touch frames</li><li>Surface acoustic wave (SAW)</li><li>Resistive</li>
+</ul>
+</div>
+
+{% for h,p,items in brands %}
+<div class="lm-card">
+<h2>{{ h }}</h2>
+<p>{{ p }}</p>
+<ul class="mon-items">
+{% for i in items %}<li>{{ i }}</li>{% endfor %}
+</ul>
+</div>
+{% endfor %}
+
+<p class="ts-note">If your touchscreen is not listed, it does not mean we do not work on it.</p>
+
+<div class="lm-card">
+<h2>Why Tek Media Group</h2>
+<ul>
+<li>35 years of electronics repair experience</li>
+<li>Free estimate on every repair</li>
+<li>Shop in Burbank, CA, with mail-in service for customers nationwide</li>
+</ul>
+</div>
+
+<h2 style="text-align:center;color:#0f3d62;margin:26px 0 12px">Touchscreen repair questions</h2>
+<div class="lm-faq">{% for q,a in faqs %}<details><summary>{{ q }}</summary><p>{{ a }}</p></details>{% endfor %}</div>
+
+<p class="ts-more">Broadcast or studio monitor? See <a href="/monitor-repair">professional monitor repair</a>.</p>
+<p style="text-align:center;margin:18px 0;color:#333">Walk in, ship it to us, or use pickup and delivery from San Francisco to San Diego.</p>
+<p class="lm-nav"><span>711 South Victory Blvd, Burbank, CA 91502</span></p>
+</div>
+{% endblock %}

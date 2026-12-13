@@ -138,6 +138,7 @@ PAGES = {
     "camera-repair": "camera-repair.html",
     "projector-repair": "projector-repair.html",
     "monitor-repair": "monitor-repair.html",
+    "touchscreen-repair": "touchscreen-repair.html",
     "printer-repair": "printer-repair.html",
     "reel-to-reel": "reel-to-reel.html",
     "reel-to-reel/studer": "reel-to-reel-studer.html",
@@ -915,6 +916,7 @@ def llms():
         "- [Canon box and studio lens repair, all models](https://tekmg.com/lens-repair/canon): one page per Canon model with a troubleshooting flowchart and the error messages from Canon's manuals, such as Initialize Error; free estimates; 90-day warranty\n"
         "- Other lens brands, each with a general troubleshooting flowchart: " + ", ".join("[%s](https://tekmg.com/lens-repair/%s)" % (ob["name"], ob["slug"]) for ob in OTHER_BRANDS) + "\n"
         "- [Professional monitor repair](https://tekmg.com/monitor-repair): Sony PVM, BVM and LMD, Panasonic and Flanders Scientific; one page per Sony model with its warning lights and error signals from Sony's manuals; free estimates; 90-day warranty\n"
+        "- [Touchscreen monitor repair](https://tekmg.com/touchscreen-repair): Elo, Planar, ViewSonic, Dell, HP, Samsung, LG, Sharp and NEC touch monitors, kiosk and point-of-sale touch displays and interactive flat panels; PCAP, infrared, SAW and resistive; touch not responding, ghost touch, cracked glass, no power; a model that is not listed is not ruled out; free estimates; nationwide mail-in\n"
         "- [Professional camera, camcorder and deck repair](https://tekmg.com/camera-repair): cameras and camcorders from " + ", ".join(CAMERA_BRAND_NAMES) + "; video decks and recorders from " + ", ".join(DECK_BRAND_NAMES) + "; model list for each manufacturer, and equipment that is not listed is not ruled out; free estimates; 90-day warranty\n"
         "- [Bang & Olufsen authorized service](https://tekmg.com/bang-olufsen): warranty and out-of-warranty repair of Beosound, BeoLab, Beovox, Beocenter, Beosystem, Beomaster, Beogram, Beovision, Beoplay and BeoCom phones; Beogram 4000, 4002, 4004 and 8000 refurbishing program; California, Nevada and Arizona with nationwide shipping; free estimates\n"
         "- [Beogram turntable shop](https://tekmg.com/bang-olufsen/turntable-shop): Bang & Olufsen authorized classic repair for Beogram 4000, 4002, 4004, 8000, 8002 and TX; 4002-4004 restore program; free estimates; walk-in, ship-in, pickup and delivery\n"
