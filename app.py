@@ -398,6 +398,13 @@ def _from_page(ref):
 
 REFERRED = ["ChatGPT", "Claude (Anthropic)", "Google", "Manufacturer", "Friend", "Other"]
 SERVICE_REQUESTS = ["Shipping", "Pickup and delivery", "Walk-in"]
+# Pickup and delivery options: price each way (within 50 miles of Los Angeles, beyond 50 miles)
+PICKUP_OPTIONS = {"Door to door": (95, 195), "White glove": (155, 325)}
+
+
+def _pickup_label(opt):
+    near, far = PICKUP_OPTIONS[opt]
+    return "%s - $%d each way within 50 miles of Los Angeles, $%d each way beyond 50 miles" % (opt, near, far)
 
 
 SHIP_STEPS = [
@@ -453,7 +460,7 @@ def _ship_mailto(email, numbers, items, service="Shipping"):
 def start_ticket():
     """New service ticket form: creates the customer and one ticket per item in RepairShopr."""
     ctx = {"equip_types": EQUIP_TYPES, "brands_by_type": BRANDS_BY_TYPE, "referred": REFERRED, "form": {}, "items": [{}],
-           "error": "", "numbers": None, "service_request": "", "returning": False, "contact": [], "today": "", "box": False, "pay_ready": boxpay.ready(), "paybox": False}
+           "error": "", "numbers": None, "service_request": "", "pickup_option": "", "pickup_label": "", "returning": False, "contact": [], "today": "", "box": False, "pay_ready": boxpay.ready(), "paybox": False}
     if request.method == "GET":
         # match the form to the page the customer came from (a lens page shows lens brands, and so on)
         first = _from_page(request.headers.get("Referer"))
@@ -493,13 +500,16 @@ def start_ticket():
                           "model": " ".join(m.split())[:80], "serial": " ".join(sn.split())[:60],
                           "issue": issue[:1500]})
         service = val("service_request", 30)
+        pickup_opt = val("pickup_option", 30) if service == "Pickup and delivery" else ""
+        service_label = service + " (" + _pickup_label(pickup_opt) + ")" if pickup_opt in PICKUP_OPTIONS else service
         contact = [n for n, k in (("Email", "contact_email"), ("SMS", "contact_sms"), ("Phone", "contact_phone")) if f.get(k)]
         box = False
         paybox = (bool(f.get("pay_box")) and boxpay.ready() and f.get("service_request") == "Shipping"
                   and any(i["type"] == "Bang & Olufsen" for i in items))
         ctx["paybox"] = paybox
         ctx.update(form=dict(cust, contact_email="Email" in contact, contact_sms="SMS" in contact, contact_phone="Phone" in contact),
-                   items=items or [{}], service_request=service)
+                   items=items or [{}], service_request=service, pickup_option=pickup_opt,
+                   pickup_label=_pickup_label(pickup_opt) if pickup_opt in PICKUP_OPTIONS else "")
         ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
         if f.get("website") or formguard.is_bot(f):  # hidden field / hidden signed timer: only robots trip these
             ctx["numbers"] = []
@@ -511,6 +521,8 @@ def start_ticket():
             ctx["error"] = "For each item, choose the equipment type and enter the brand, model and issue."
         elif service not in SERVICE_REQUESTS:
             ctx["error"] = "Choose Shipping, Pickup and delivery, or Walk-ins."
+        elif service == "Pickup and delivery" and pickup_opt not in PICKUP_OPTIONS:
+            ctx["error"] = "For Pickup and delivery, choose Door to door or White glove."
         elif not contact:
             ctx["error"] = "Choose Email, SMS or Phone so we can contact you."
         elif not ticketlookup.allowed("new:" + ip, limit=4, window=3600):
@@ -518,7 +530,7 @@ def start_ticket():
         else:
             try:
                 made = ticketlookup.create_tickets(
-                    cust, items, service, contact, box_request=box,
+                    cust, items, service_label, contact, box_request=box,
                     box_note="SHIPPING BOX $75.00 - PAYMENT PENDING (customer sent to checkout)" if paybox else "")
                 dashlead.new_lead("Service request", "%s %s" % (cust["firstname"], cust["lastname"]), cust.get("phone", ""))
                 if paybox:
