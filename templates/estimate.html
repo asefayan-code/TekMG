@@ -19,17 +19,21 @@
 .es-ans b{display:block;font-size:1.2rem;margin-bottom:4px}
 .es-or{text-align:center;color:#555;margin:-6px 0 12px;font-size:.95rem}
 .es-hp{position:absolute;left:-9999px;height:0;overflow:hidden}
+.es-open{display:block;box-sizing:border-box;width:100%;text-align:center;min-height:52px;line-height:52px;border-radius:50px;background:#0f3d62;color:#fff;font-weight:700;font-size:1.05rem;text-decoration:none;margin:0 0 18px}
+.es-open:hover{background:#0b2d49}
 </style>{% endblock %}
 {% block content %}
 <div class="es">
 <h1>Get a quick estimate by text</h1>
 {% if step == 3 %}
 <div class="es-ans" role="status"><b>Thank you. We got your request.</b>We will text you your estimate. For anything urgent, call (818) 244-4440.</div>
+<a class="es-open" href="/start-ticket?model={{ (f.brand ~ ' ' ~ f.model)|urlencode }}">Open a service ticket</a>
 {% else %}
 {% if step == 1 %}<p>Tell us your brand, model and the issue. We will text you your estimate.</p>{% endif %}
 {% if error %}<div class="es-msg" role="alert">{{ error }}</div>{% endif %}
 {% if step == 2 %}
 <div class="es-ans" role="status"><b>{{ answer.title }}</b>{{ answer.text }}</div>
+<a class="es-open" href="/start-ticket?model={{ (f.brand ~ ' ' ~ f.model)|urlencode }}">Open a service ticket</a>
 {% endif %}
 <form method="post" action="/estimate" autocomplete="on">
 <div class="es-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
