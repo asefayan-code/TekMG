@@ -157,10 +157,6 @@
 <div class="st-wide"><label for="stEmail">Email <i>*</i></label><input id="stEmail" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ form.email }}"></div>
 <div><label for="stPhone">Phone <i>*</i></label><input id="stPhone" name="phone" type="tel" required maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(818) 555-1234" value="{{ form.phone }}"></div>
 <div><label for="stMobile">Mobile</label><input id="stMobile" name="mobile" type="tel" maxlength="20" inputmode="tel" autocomplete="tel" placeholder="(818) 555-1234" value="{{ form.mobile }}"></div>
-<div class="st-wide">
-<label class="st-ck"><input type="checkbox" name="contact_sms" value="1"{% if form.contact_sms %} checked{% endif %}> SMS (text message) &ndash; optional</label>
-<p class="st-consent">By checking SMS, I agree to receive customer care text messages from Tek Media Group at the mobile number above, including repair status updates, quotes, pickup and delivery notices, and appointment reminders. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of service. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
-</div>
 </div>
 </fieldset>
 <fieldset><legend>Address</legend>
@@ -196,6 +192,8 @@
 <fieldset><legend>How we contact you</legend>
 <label class="st-ck"><input type="checkbox" name="contact_email" value="1"{% if not form or form.contact_email %} checked{% endif %}> Email</label>
 <label class="st-ck"><input type="checkbox" name="contact_phone" value="1"{% if form.contact_phone %} checked{% endif %}> Phone</label>
+<label class="st-ck"><input type="checkbox" name="contact_sms" value="1"{% if form.contact_sms %} checked{% endif %}> SMS (text message) &ndash; optional</label>
+<p class="st-consent">By checking SMS, I agree to receive customer care text messages from Tek Media Group at the mobile number above, including repair status updates, quotes, pickup and delivery notices, and appointment reminders. Message frequency varies. Message and data rates may apply. Reply STOP to opt out or HELP for help. Consent is not a condition of service. See our <a href="/terms">Terms</a> and <a href="/privacy">Privacy Policy</a>.</p>
 </fieldset>
 <button type="submit" id="stGo">Start Service Ticket</button>
 </form>
