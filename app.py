@@ -15,12 +15,15 @@ import ticketlookup
 import formguard
 import boxpay
 import dashlead
+import intake
 from flask import Flask, Response, abort, jsonify, redirect, render_template, request, send_from_directory
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(BASE, "public")
 
 app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 100 * 1024 * 1024  # intake photos, recording and video together
+app.register_blueprint(intake.bp)
 
 
 @app.context_processor
