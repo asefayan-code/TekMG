@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Upload Footage | Tek Media Group{% endblock %}
+{% block desc %}Send photos or video of your equipment to your Tek Media Group work order.{% endblock %}
+{% block canon %}/upload-footage{% endblock %}
+{% block robots %}noindex, nofollow{% endblock %}
+{% block head %}<style>
+.uf{max-width:520px;margin:20px auto;padding:0 16px}
+.uf h1{color:#0f3d62;font-size:1.6rem;margin:0 0 8px}
+.uf label{display:block;font-weight:700;margin:16px 0 6px}
+.uf input{width:100%;box-sizing:border-box;font-size:18px;padding:13px;border:1px solid #9ca3af;border-radius:10px;background:#fff}
+.uf button{width:100%;margin-top:20px;font-size:19px;font-weight:700;padding:15px;border:0;border-radius:10px;background:#0f62ac;color:#fff;cursor:pointer}
+.uf button[disabled]{background:#6b7280}
+.uf ul{list-style:none;padding:0;margin:16px 0}
+.uf li{padding:8px 0;border-bottom:1px solid #e5e5e5;overflow-wrap:anywhere}
+.uf .msg{margin-top:16px;padding:14px;border-radius:10px;display:none}
+.uf .ok{display:block;background:#dcfce7;border:1px solid #16a34a}
+.uf .bad{display:block;background:#fee2e2;border:1px solid #dc2626}
+</style>{% endblock %}
+{% block content %}
+<div class="uf">
+<h1>Upload Footage</h1>
+<p>Send photos or video to your work order.</p>
+<form id="uf">
+<input type="hidden" name="ft" value="{{ ft }}">
+<label for="ln">Last name</label>
+<input id="ln" name="last_name" autocomplete="family-name" required>
+<label for="wo">Work order number</label>
+<input id="wo" name="number" inputmode="numeric" pattern="[0-9]+" required>
+<label for="fs">Photos or videos</label>
+<input id="fs" type="file" accept="image/*,video/*" multiple required>
+<button id="go" type="submit">Upload</button>
+</form>
+<ul id="list" aria-live="polite"></ul>
+<div id="msg" class="msg" role="status"></div>
+</div>
+<script src="/footage.js"></script>
+{% endblock %}

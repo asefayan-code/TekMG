@@ -37,7 +37,7 @@ def allowed(ip, limit=8, window=600):
     return True
 
 
-def _call(method, path, params=None, body=None):
+def _call(method, path, params=None, body=None, timeout=15):
     url = "%s/%s" % (BASE, path)
     if params:
         url += "?" + urllib.parse.urlencode(params)
@@ -48,7 +48,7 @@ def _call(method, path, params=None, body=None):
         "Content-Type": "application/json",
         "User-Agent": "TekMediaGroup-Website/1.0 (+https://tekmg.com)"})
     try:
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
             return json.loads(r.read().decode("utf-8") or "{}")
     except urllib.error.HTTPError as e:
         text = e.read(300).decode("utf-8", "replace")

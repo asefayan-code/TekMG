@@ -12,6 +12,7 @@ from cameradata import (CAMERA_BRANDS, CAMERA_BRAND_NAMES, CAMERA_MODEL_COUNT, D
 from flowcharts import OTHER_BRANDS, OTHER_BY_SLUG, brand_flow, lens_flow
 from sitesearch import search as site_search
 import ticketlookup
+import footage
 import formguard
 import boxpay
 import dashlead
@@ -848,6 +849,59 @@ def ticket_approve():
         ctx["error"] = "We could not record your approval. Call us at (818) 244-4440."
     resp = app.make_response(render_template("ticket-status.html", **ctx))
     resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/upload-footage")
+def upload_footage():
+    resp = app.make_response(render_template("upload-footage.html", ft=formguard.token()))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.route("/upload-footage/file", methods=["POST"])
+def upload_footage_file():
+    """One photo or video, attached to the work order when last name and number match."""
+    def fail(text, code=400):
+        return jsonify(ok=False, error=text), code
+
+    if not ticketlookup.api_key():
+        return fail("Uploads are not available right now.", 503)
+    if (request.content_length or 0) > footage.MAX_FILE + 1024 * 1024:
+        return fail("That file is over 150 MB. Send a shorter clip.", 413)
+    ip = (request.headers.get("X-Forwarded-For") or request.remote_addr or "").split(",")[0].strip()
+    if not ticketlookup.allowed("upload:" + ip, limit=40, window=3600):
+        return fail("Too many uploads. Wait a while and try again.", 429)
+    if formguard.is_bot(request.form):
+        return fail("Reload the page and try again.")
+    upload = request.files.get("file")
+    if not upload:
+        return fail("Pick a photo or video.")
+    try:
+        ticket = footage.find_ticket(request.form.get("number", "")[:12], request.form.get("last_name", "")[:60])
+        if not ticket:
+            # wrong guesses are limited much harder than real uploads
+            if not ticketlookup.allowed("upload-miss:" + ip, limit=6, window=3600):
+                return fail("Too many tries. Call us at (818) 244-4440.", 429)
+            return fail("Last name and work order number do not match.", 404)
+        footage.attach(ticket, upload, request.url_root.rstrip("/").replace("http://", "https://"))
+    except ValueError as e:
+        return fail(str(e))
+    except Exception:
+        app.logger.exception("footage upload failed")
+        return fail("Upload failed. Try again in a few minutes.", 502)
+    return jsonify(ok=True)
+
+
+@app.route("/footage-file/<token>/<name>")
+def footage_file(token, name):
+    """Private short-lived link RepairShopr uses to fetch an uploaded file."""
+    path = footage.held_path(token, name)
+    if not path:
+        abort(404)
+    footage.mark_picked_up(token)
+    resp = send_from_directory(os.path.dirname(path), os.path.basename(path))
+    resp.headers["X-Robots-Tag"] = "noindex, nofollow"
     return resp
 
 
