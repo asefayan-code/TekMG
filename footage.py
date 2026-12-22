@@ -23,7 +23,7 @@ TYPES = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".hei
 
 
 def find_ticket(number, last):
-    """The ticket with this work order number, only if the customer's last name matches."""
+    """The ticket with this work order number, only if the customer's last name or business name matches."""
     n = re.sub(r"\D", "", number or "")
     if not n or not ticketlookup._norm(last):
         return None
@@ -33,7 +33,9 @@ def find_ticket(number, last):
         return None
     c = ticketlookup._get("customers/%s" % t.get("customer_id"))
     c = c.get("customer") or c
-    return t if ticketlookup._last_matches(c, last) else None
+    business = ticketlookup._norm(c.get("business_name"))
+    ok = ticketlookup._last_matches(c, last) or ticketlookup._norm(last) == business
+    return t if ok else None
 
 
 def _purge():

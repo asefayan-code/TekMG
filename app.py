@@ -13,6 +13,7 @@ from flowcharts import OTHER_BRANDS, OTHER_BY_SLUG, brand_flow, lens_flow
 from sitesearch import search as site_search
 import ticketlookup
 import footage
+import intake
 import formguard
 import boxpay
 import dashlead
@@ -22,6 +23,8 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 PUBLIC = os.path.join(BASE, "public")
 
 app = Flask(__name__, static_folder=None)
+app.config["MAX_CONTENT_LENGTH"] = 160 * 1024 * 1024  # largest upload-footage file plus form fields
+app.register_blueprint(intake.bp)
 
 
 @app.context_processor
@@ -883,7 +886,7 @@ def upload_footage_file():
             # wrong guesses are limited much harder than real uploads
             if not ticketlookup.allowed("upload-miss:" + ip, limit=6, window=3600):
                 return fail("Too many tries. Call us at (818) 244-4440.", 429)
-            return fail("Last name and work order number do not match.", 404)
+            return fail("Name and work order number do not match.", 404)
         footage.attach(ticket, upload, request.url_root.rstrip("/").replace("http://", "https://"))
     except ValueError as e:
         return fail(str(e))

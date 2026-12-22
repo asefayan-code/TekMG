@@ -1,0 +1,949 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tek Media Group intake</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #23282c;
+    --muted: #5d666d;
+    --bg: #e9ebea;
+    --panel: #ffffff;
+    --line: #cdd1d4;
+    --amber: #d99a1e;
+    --amber-ink: #2a1d00;
+    --bad: #b3261e;
+    --good: #2e6b3f;
+    --r: 10px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 18px; line-height: 1.45; color: var(--ink); background: var(--bg);
+    padding: env(safe-area-inset-top, 0) 0 env(safe-area-inset-bottom, 0);
+  }
+  header {
+    background: var(--ink); color: #fff; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  header h1 { font-size: 20px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+  header .lamp { width: 12px; height: 12px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 10px var(--amber); display: inline-block; margin-right: 10px; }
+  header button { background: transparent; color: #c9cfd3; border: 1px solid #4a5258; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 20px 120px; }
+
+  section.step { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; margin-bottom: 18px; }
+  section.step h2 { display: flex; align-items: baseline; gap: 14px; font-size: 22px; font-weight: 700; margin: 0 0 16px; }
+  section.step h2 .n { font-size: 28px; color: var(--amber); font-variant-numeric: tabular-nums; }
+
+  label { display: block; font-size: 15px; font-weight: 600; color: var(--muted); margin: 14px 0 6px; }
+  label .req { color: var(--bad); }
+  input, select, textarea {
+    width: 100%; font: inherit; color: var(--ink); background: #fbfbfa;
+    border: 1.5px solid var(--line); border-radius: 8px; padding: 13px 14px; min-height: 52px;
+  }
+  textarea { min-height: 110px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; border-color: var(--ink); }
+  .row { display: grid; gap: 0 14px; grid-template-columns: 1fr 1fr; }
+  .row.addr { grid-template-columns: 2fr 1fr 1.2fr; }
+  @media (max-width: 640px) { .row, .row.addr { grid-template-columns: 1fr; } }
+
+  button {
+    font: inherit; font-weight: 600; border-radius: 8px; padding: 12px 18px; min-height: 52px;
+    border: 1.5px solid var(--ink); background: var(--panel); color: var(--ink); cursor: pointer;
+  }
+  button.primary { background: var(--amber); border-color: var(--amber); color: var(--amber-ink); }
+  button:disabled { opacity: .5; cursor: default; }
+
+  .results { margin-top: 10px; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .results button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; font-weight: 400; }
+  .results button:last-child { border-bottom: 0; }
+  .results strong { display: block; font-weight: 600; }
+  .results small { color: var(--muted); }
+  .chosen { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 16px; border: 2px solid var(--good); border-radius: 8px; background: #f2f7f3; }
+  .hint { color: var(--muted); font-size: 15px; margin: 8px 0 0; }
+
+  .photos { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 14px; }
+  .photos figure { margin: 0; position: relative; }
+  .photos img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); display: block; }
+  .photos figure button { position: absolute; top: 6px; right: 6px; min-height: 36px; padding: 4px 10px; font-size: 14px; background: rgba(35,40,44,.85); color: #fff; border: 0; }
+  .camera { display: flex; gap: 10px; flex-wrap: wrap; }
+  .camera label { margin: 0; }
+  .camera label span { display: inline-flex; align-items: center; min-height: 52px; padding: 12px 18px; border: 1.5px solid var(--ink); border-radius: 8px; color: var(--ink); background: var(--panel); font-size: 18px; cursor: pointer; }
+  .camera input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--panel); border-top: 1px solid var(--line); padding: 14px 20px calc(14px + env(safe-area-inset-bottom, 0)); }
+  .bar .inner { max-width: 860px; margin: 0 auto; display: flex; gap: 14px; align-items: center; justify-content: space-between; }
+  .bar .msg { color: var(--bad); font-size: 16px; }
+  .bar button.primary { min-width: 220px; font-size: 19px; }
+
+  .gate, .done { max-width: 420px; margin: 12vh auto 0; background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 28px; text-align: center; }
+  .gate input { text-align: center; font-size: 30px; letter-spacing: .3em; }
+  .done .num { font-size: 56px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin: 6px 0 10px; }
+  .done ul { text-align: left; color: var(--bad); font-size: 16px; }
+  nav.tabs { display: flex; gap: 8px; flex-wrap: wrap; max-width: 860px; margin: 18px auto 0; padding: 0 20px; }
+  nav.tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .view { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; }
+  .check { display: flex; align-items: center; gap: 12px; margin: 0; padding: 12px 14px; min-height: 52px; border: 1.5px solid var(--line); border-radius: 8px; background: #fbfbfa; color: var(--ink); font-size: 17px; font-weight: 500; cursor: pointer; }
+  .picked { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .picked:empty { display: none; }
+  .picked button { min-height: 44px; padding: 8px 14px; border: 1.5px solid var(--ink); border-radius: 8px; background: var(--panel); color: var(--ink); font-size: 17px; font-weight: 500; cursor: pointer; }
+  .picked button::after { content: " \00d7"; font-weight: 700; }
+  .check input { width: 24px; height: 24px; min-height: 0; padding: 0; flex: none; accent-color: var(--ink); }
+  .camwrap { margin-top: 14px; }
+  .camwrap video { width: 100%; max-height: 420px; background: #111; border-radius: 8px; display: block; }
+  .camwrap .camera { margin-top: 10px; }
+  .mic { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 10px; }
+  .mic .rec { color: var(--bad); font-weight: 700; font-variant-numeric: tabular-nums; }
+  button.recording { background: var(--bad); border-color: var(--bad); color: #fff; }
+  .day { margin: 22px 0 8px; font-size: 19px; font-weight: 700; }
+  .day.late { color: var(--bad); }
+  .job { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-bottom: 8px; display: grid; grid-template-columns: 1.3fr 1fr 1fr auto; gap: 6px 16px; align-items: center; }
+  .job .who { font-weight: 700; }
+  .job .who small { display: block; font-weight: 400; color: var(--muted); }
+  .job .kind { font-weight: 600; }
+  .job .inst { grid-column: 1 / -1; color: var(--muted); font-size: 16px; overflow-wrap: anywhere; }
+  @media (max-width: 640px) { .job { grid-template-columns: 1fr; } }
+  .home { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 16px; }
+  .home button, .home a { min-height: 150px; font-size: 24px; font-weight: 700; border: 2px solid var(--ink); border-radius: 14px; padding: 20px; overflow-wrap: anywhere; }
+  .home a { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; text-decoration: none; color: var(--ink); background: var(--panel); }
+  .home a:focus-visible { outline: 3px solid var(--amber); outline-offset: 1px; }
+  .home a small { font-size: 15px; font-weight: 500; margin-top: 8px; color: var(--muted); }
+  .home button small { display: block; font-size: 16px; font-weight: 500; margin-top: 8px; opacity: .8; }
+  .item { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; margin-top: 8px; display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; }
+  .item .nm { font-weight: 700; overflow-wrap: anywhere; }
+  .item .nm small { display: block; font-weight: 400; color: var(--muted); }
+  .item .qty { font-size: 22px; font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
+  .item .qty.zero { color: var(--bad); }
+  .item .qty small { display: block; font-size: 14px; font-weight: 500; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 6px 0 18px; }
+  .stat { border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; background: #fbfbfa; }
+  .stat b { display: block; font-size: 34px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .stat span { color: var(--muted); font-size: 15px; }
+  .stat.warn b { color: var(--bad); }
+  .trow { display: grid; grid-template-columns: 90px 1fr auto; gap: 4px 14px; padding: 10px 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .trow .num { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .trow .what { overflow-wrap: anywhere; }
+  .trow .what small { display: block; color: var(--muted); }
+  .trow .age { color: var(--muted); white-space: nowrap; }
+  .trow .age.old { color: var(--bad); font-weight: 600; }
+  @media (max-width: 640px) { .trow { grid-template-columns: 1fr auto; } .trow .num { grid-column: 1 / -1; } }
+  .okmsg { color: var(--good); font-weight: 600; }
+  .badmsg { color: var(--bad); font-weight: 600; }
+  [hidden] { display: none !important; }
+  @media (prefers-reduced-motion: no-preference) { .chosen { animation: pop .18s ease-out; } @keyframes pop { from { transform: scale(.98); } } }
+</style>
+</head>
+<body>
+<header>
+  <h1><span class="lamp"></span>Tek Media Group intake</h1>
+  <div style="display:flex;gap:10px">
+    <button id="homeBtn" hidden>All buttons</button>
+    <button id="lockBtn" hidden>Lock</button>
+  </div>
+</header>
+
+<!-- PIN gate -->
+<div class="gate" id="gate">
+  <h2 style="margin-top:0">Enter counter PIN</h2>
+  <input id="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8">
+  <p class="hint" id="pinMsg"></p>
+  <button class="primary" id="pinBtn" style="width:100%;margin-top:12px">Unlock</button>
+</div>
+
+<!-- Intake form -->
+<main id="app" hidden>
+  <section class="step">
+    <h2><span class="n">1</span>Customer</h2>
+    <label for="search">Search by name or phone</label>
+    <input id="search" placeholder="e.g. Smith or 818 555" autocomplete="off">
+    <div class="results" id="results" hidden></div>
+    <div class="chosen" id="chosen" hidden>
+      <div><strong id="chosenName"></strong><br><small id="chosenInfo"></small></div>
+      <button id="clearChosen">Change</button>
+    </div>
+    <p class="hint" id="searchHint">Not in the system? Fill in the new customer fields below.</p>
+
+    <div id="newCustomer">
+      <div class="row">
+        <div><label>First name <span class="req">*</span></label><input name="firstname"></div>
+        <div><label>Last name <span class="req">*</span></label><input name="lastname"></div>
+      </div>
+      <div class="row">
+        <div><label>Phone <span class="req">*</span></label><input name="phone" type="tel"></div>
+        <div><label>Email</label><input name="email" type="email"></div>
+      </div>
+      <label>Business name</label><input name="business_name">
+      <label>Street address <span class="req">*</span></label><input name="address">
+      <div class="row addr">
+        <div><label>City <span class="req">*</span></label><input name="city"></div>
+        <div><label>State <span class="req">*</span></label><input name="state" value="CA"></div>
+        <div><label>Zip <span class="req">*</span></label><input name="zip" inputmode="numeric"></div>
+      </div>
+      <label>How did you hear about us?</label>
+      <select name="referred_by" id="referral"><option value="">Select one</option></select>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">2</span>Equipment</h2>
+    <div class="camera">
+      <button type="button" class="primary" id="labelOn">Scan the label</button>
+      <label><span>Choose a label photo</span><input type="file" accept="image/*" id="labelFile"></label>
+    </div>
+    <div class="camwrap" id="labelWrap" hidden>
+      <video id="labelVideo" autoplay playsinline muted></video>
+      <div class="camera">
+        <button type="button" class="primary" id="labelShot">Take label picture</button>
+        <button type="button" id="labelOff">Cancel</button>
+      </div>
+    </div>
+    <p class="hint" id="labelMsg">Point the camera at the model and serial number label. It fills in Make, Model and Serial number and saves the picture on the ticket.</p>
+    <div class="row">
+      <div><label>Make <span class="req">*</span></label><input name="make" placeholder="McIntosh, B&amp;O, Canon…"></div>
+      <div><label>Model <span class="req">*</span></label><input name="model"></div>
+    </div>
+    <div class="row">
+      <div><label>Serial number</label><input name="serial" autocapitalize="characters"></div>
+      <div><label>Problem type</label><select name="problem_type" id="problemType"></select></div>
+    </div>
+    <label>Assigned technician</label>
+    <select name="user_id" id="tech"><option value="">Not assigned yet</option></select>
+    <label>What's wrong with it? <span class="req">*</span></label>
+    <textarea name="problem" placeholder="In the customer's words"></textarea>
+    <div class="mic">
+      <label class="check"><input type="checkbox" id="recOk"> Customer agrees to be recorded</label>
+      <button type="button" id="micBtn" disabled>Record customer</button>
+      <span class="rec" id="recTime" hidden></span>
+      <button type="button" id="recDel" hidden>Delete recording</button>
+    </div>
+    <p class="hint" id="micMsg">Ask the customer first. If they agree, check the box and click Record, then ask "Can I record you?" so the yes is on the recording. What they say is typed into the box above and the recording is saved on the ticket.</p>
+    <audio id="recPlay" controls hidden style="width:100%;margin-top:10px"></audio>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">3</span>Came in with the unit</h2>
+    <select id="itemAdd" aria-label="Add an item that came in"><option value="">Select an item</option></select>
+    <div class="picked" id="items"></div>
+    <label>Anything else that came in</label>
+    <input id="itemsOther" placeholder="e.g. gray moving blanket, 2 speaker cables">
+    <p class="hint">Everything listed here gets checked off again when the unit goes back to the customer.</p>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">4</span>Pickup or delivery</h2>
+    <label>Service</label>
+    <select name="service_type" id="svcType"><option value="">None (walk-in or shipped)</option></select>
+    <div id="svcFields" hidden>
+      <div class="row">
+        <div><label>Date</label><input name="service_date" type="date"></div>
+        <div><label>City <span class="req">*</span></label><input name="service_city"></div>
+      </div>
+      <label>Special instructions</label>
+      <textarea name="service_instructions" placeholder="Gate code, call first, stairs, where to leave it…"></textarea>
+    </div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">5</span>Photos</h2>
+    <div class="camera">
+      <button type="button" class="primary" id="camOn">Turn on camera</button>
+      <label><span>Choose a file</span><input type="file" accept="image/*" multiple id="gallery"></label>
+    </div>
+    <div class="camwrap" id="camWrap" hidden>
+      <video id="camVideo" autoplay playsinline muted></video>
+      <div class="camera">
+        <button type="button" class="primary" id="camShot">Take picture</button>
+        <button type="button" id="vidBtn">Record video</button>
+        <span class="rec" id="vidTime" hidden style="color:var(--bad);font-weight:700;align-self:center"></span>
+        <button type="button" id="camOff">Turn off camera</button>
+      </div>
+    </div>
+    <p class="hint" id="camMsg">Shoot the whole unit, any damage, the serial number plate, and anything that came in with it.</p>
+    <div id="vidBox" hidden style="margin-top:14px">
+      <video id="vidPlay" controls playsinline style="width:100%;max-height:360px;background:#111;border-radius:8px;display:block"></video>
+      <button type="button" id="vidDel" style="margin-top:8px">Delete video</button>
+    </div>
+    <div class="photos" id="photos"></div>
+  </section>
+
+  <section class="step">
+    <h2><span class="n">6</span>Notes</h2>
+    <label>Notes the customer can see</label>
+    <textarea name="public_notes" placeholder="Accessories received, condition, promised callback…"></textarea>
+    <label>Internal notes (staff only)</label>
+    <textarea name="private_notes"></textarea>
+  </section>
+  <p style="text-align:center;margin:8px 0 24px"><a href="/upload-footage">Upload photos or video to a work order</a></p>
+</main>
+
+<div class="bar" id="bar" hidden>
+  <div class="inner">
+    <span class="msg" id="formMsg"></span>
+    <button class="primary" id="submitBtn">Create ticket</button>
+  </div>
+</div>
+
+<!-- Home -->
+<div class="view" id="home" hidden>
+  <div class="home">
+    <button type="button" class="primary" data-go="intake">Take in equipment<small>Start an in-house service ticket</small></button>
+    <button type="button" data-go="inventory">Check inventory</button>
+    <button type="button" data-go="schedule">Pickups and deliveries</button>
+    <button type="button" data-go="returns">Return check</button>
+    <button type="button" data-go="techs">Technicians</button>
+  </div>
+  <div class="home" id="homeLinks" style="margin-top:16px"></div>
+</div>
+
+<!-- Inventory -->
+<div class="view" id="inventory" hidden>
+  <section class="step">
+    <h2>Check inventory</h2>
+    <label for="invQ">Part or product name</label>
+    <input id="invQ" placeholder="e.g. belt, laser, lamp" autocomplete="off">
+    <p class="hint" id="invMsg">Type at least 2 letters.</p>
+    <div id="invList"></div>
+  </section>
+</div>
+
+<!-- Technicians -->
+<div class="view" id="techs" hidden>
+  <div id="techPick">
+    <p class="hint" id="techMsg" style="margin:0 0 12px">Pick a technician.</p>
+    <div class="home" id="techList"></div>
+  </div>
+  <section class="step" id="techInfo" hidden>
+    <h2 id="techName"></h2>
+    <p class="hint" id="techLoad"></p>
+    <div id="techBody"></div>
+    <button type="button" id="techBack" style="margin-top:16px">All technicians</button>
+  </section>
+</div>
+
+<!-- Pickups and deliveries -->
+<div class="view" id="schedule" hidden>
+  <section class="step">
+    <h2>Pickups and deliveries</h2>
+    <p class="hint" id="schedMsg">Loading…</p>
+    <div id="schedList"></div>
+    <button type="button" id="schedRefresh" style="margin-top:14px">Refresh</button>
+  </section>
+  <section class="step">
+    <h2>Add to an existing ticket</h2>
+    <div class="row">
+      <div><label>Ticket number <span class="req">*</span></label><input id="addNum" inputmode="numeric"></div>
+      <div><label>Service <span class="req">*</span></label><select id="addType"></select></div>
+    </div>
+    <div class="row">
+      <div><label>Date</label><input id="addDate" type="date"></div>
+      <div><label>City <span class="req">*</span></label><input id="addCity"></div>
+    </div>
+    <label>Special instructions</label>
+    <textarea id="addInst"></textarea>
+    <p class="hint" id="addMsg"></p>
+    <button type="button" class="primary" id="addBtn" style="margin-top:8px">Add to the list</button>
+  </section>
+</div>
+
+<!-- Return check -->
+<div class="view" id="returns" hidden>
+  <section class="step">
+    <h2>Return check</h2>
+    <p class="hint">Before a unit leaves, check that everything that came in with it goes back.</p>
+    <label>Ticket number</label>
+    <div class="row">
+      <input id="retNum" inputmode="numeric">
+      <button type="button" class="primary" id="retFind">Look up</button>
+    </div>
+    <p class="hint" id="retMsg"></p>
+    <div id="retBox" hidden>
+      <p><strong id="retWho"></strong><br><small id="retSubj"></small></p>
+      <div class="checks" id="retItems"></div>
+      <button type="button" class="primary" id="retSave" style="margin-top:14px">Save return check</button>
+    </div>
+  </section>
+</div>
+
+<!-- Done -->
+<div class="done" id="done" hidden>
+  <p class="hint" style="margin:0">Ticket created</p>
+  <div class="num" id="doneNum"></div>
+  <ul id="doneWarn"></ul>
+  <button class="primary" id="nextBtn" style="width:100%">Start next intake</button>
+</div>
+
+<script>
+const $ = (s) => document.querySelector(s);
+const field = (n) => document.querySelector(`[name="${n}"]`);
+// This site is the intake station. The button page lives at its own address (HUB_URL) and links in here.
+const VIEWS = ['intake', 'inventory', 'techs', 'schedule', 'returns', 'home'];
+const hashView = () => { const h = location.hash.replace('#', ''); return VIEWS.includes(h) ? h : 'intake'; };
+let HUB_URL = '';
+let PIN = '';
+try { PIN = sessionStorage.getItem('pin') || ''; } catch {}
+let chosenCustomer = null;
+let photos = []; // { blob, url }
+let recording = null; // { blob, url, ext }
+const ITEM_PRESETS = ['Blanket or wrap', 'Remote', 'Power cord', 'Cables', 'Case or bag', 'Original box', 'Manual', 'Stand or mount', 'Lens cap', 'Dust cover'];
+
+async function api(path, opts = {}) {
+  const res = await fetch('/tek-intek' + path, { ...opts, headers: { ...(opts.headers || {}), 'x-intake-pin': PIN } });
+  const data = await res.json().catch(() => ({}));
+  if (res.status === 401) { lock(); throw new Error('PIN required'); }
+  if (!res.ok) throw new Error(data.error || `Error ${res.status}`);
+  return data;
+}
+
+// ----- PIN -----
+async function unlock() {
+  PIN = $('#pin').value.trim();
+  try {
+    await api('/api/ping');
+    try { sessionStorage.setItem('pin', PIN); } catch {}
+    $('#gate').hidden = true; $('#lockBtn').hidden = false;
+    show(hashView());
+    loadConfig();
+  } catch { $('#pinMsg').textContent = 'That PIN is not right. Try again.'; }
+}
+function lock() {
+  PIN = ''; try { sessionStorage.removeItem('pin'); } catch {}
+  $('#gate').hidden = false; $('#app').hidden = true; $('#bar').hidden = true; $('#done').hidden = true; $('#lockBtn').hidden = true;
+  $('#homeBtn').hidden = true; $('#techs').hidden = true; $('#schedule').hidden = true; $('#returns').hidden = true; $('#home').hidden = true; $('#inventory').hidden = true;
+  camStop(); micStop();
+  $('#pin').value = '';
+}
+$('#pinBtn').onclick = unlock;
+$('#pin').onkeydown = (e) => { if (e.key === 'Enter') unlock(); };
+$('#lockBtn').onclick = lock;
+
+async function loadConfig() {
+  try {
+    const c = await api('/api/config');
+    $('#referral').innerHTML = '<option value="">Select one</option>' + c.referralSources.map((r) => `<option>${esc(r)}</option>`).join('');
+    $('#problemType').innerHTML = c.problemTypes.map((p) => `<option>${esc(p)}</option>`).join('');
+    $('#tech').innerHTML = '<option value="">Not assigned yet</option>' + (c.technicians || []).map((t) => `<option value="${esc(t.id)}">${esc(t.name)}</option>`).join('');
+    const svc = (c.serviceTypes || []).map((t) => `<option>${esc(t)}</option>`).join('');
+    $('#svcType').innerHTML = '<option value="">None (walk-in or shipped)</option>' + svc;
+    $('#addType').innerHTML = svc;
+    TECHS = c.technicians || [];
+    HUB_URL = c.hubUrl || '';
+    if (!$('#techs').hidden) showTechList();
+    $('#homeLinks').innerHTML = (c.links || []).map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}<small>opens in a new tab</small></a>`).join('');
+  } catch (e) { $('#formMsg').textContent = 'Could not load dropdown options: ' + e.message; }
+}
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ----- Views -----
+let doneShowing = false;
+function show(view) {
+  if (hashView() !== view) history.replaceState(null, '', view === 'intake' ? location.pathname : '#' + view);
+  $('#homeBtn').hidden = view === 'home';
+  const intake = view === 'intake';
+  $('#app').hidden = !intake || doneShowing; $('#bar').hidden = !intake || doneShowing; $('#done').hidden = !intake || !doneShowing;
+  $('#schedule').hidden = view !== 'schedule'; $('#returns').hidden = view !== 'returns';
+  $('#home').hidden = view !== 'home'; $('#inventory').hidden = view !== 'inventory';
+  $('#techs').hidden = view !== 'techs';
+  if (view === 'techs') showTechList();
+  if (view === 'inventory') $('#invQ').focus();
+  if (!intake) { camStop(); labelStop(); micStop(); }
+  if (view === 'schedule') loadSchedule();
+  window.scrollTo(0, 0);
+}
+$('#homeBtn').onclick = () => { if (HUB_URL) location.href = HUB_URL; else show('home'); };
+window.addEventListener('hashchange', () => { if (PIN && $('#gate').hidden) show(hashView()); });
+
+document.querySelectorAll('[data-go]').forEach((b) => b.onclick = () => show(b.dataset.go));
+
+// ----- Technicians -----
+let TECHS = [];
+function showTechList() {
+  $('#techPick').hidden = false; $('#techInfo').hidden = true;
+  $('#techMsg').textContent = TECHS.length ? 'Pick a technician.' : 'No technicians came back from RepairShopr.';
+  $('#techList').innerHTML = TECHS.map((t) => `<button type="button" data-tech="${esc(t.id)}">${esc(t.name)}</button>`).join('');
+  $('#techList').querySelectorAll('[data-tech]').forEach((b) => b.onclick = () => openTech(b.dataset.tech, b.textContent));
+}
+const ticketRow = (r, right, old) => `<div class="trow"><div class="num">#${esc(r.number)}</div>
+  <div class="what">${esc(r.customer || 'Customer')}<small>${esc(r.subject)}${r.status ? ' · ' + esc(r.status) : ''}</small></div>
+  <div class="age${old ? ' old' : ''}">${esc(right)}</div></div>`;
+async function openTech(id, name) {
+  $('#techPick').hidden = true; $('#techInfo').hidden = false;
+  $('#techName').textContent = name; $('#techBody').innerHTML = ''; $('#techLoad').hidden = false; $('#techLoad').textContent = 'Loading…';
+  window.scrollTo(0, 0);
+  try {
+    const d = await api('/api/technicians/' + encodeURIComponent(id));
+    $('#techLoad').hidden = true;
+    $('#techBody').innerHTML = `<div class="stats">
+        <div class="stat"><b>${esc(d.openCount)}</b><span>open now</span></div>
+        <div class="stat${d.over30 ? ' warn' : ''}"><b>${esc(d.over30)}</b><span>open over 30 days</span></div>
+        <div class="stat"><b>${esc(d.doneThisMonth)}</b><span>finished this month</span></div>
+        <div class="stat"><b>${esc(d.doneLastMonth)}</b><span>finished last month</span></div>
+      </div>
+      <h3 style="margin:0 0 4px">Open tickets, oldest first</h3>
+      ${d.open.length ? d.open.map((r) => ticketRow(r, r.days === null ? '' : r.days + (r.days === 1 ? ' day' : ' days'), r.days > 30)).join('') : '<p class="hint">Nothing open.</p>'}
+      <h3 style="margin:22px 0 4px">Finished this month</h3>
+      ${d.recentDone.length ? d.recentDone.map((r) => ticketRow(r, r.resolved, false)).join('') : '<p class="hint">Nothing finished yet this month.</p>'}`;
+  } catch (e) { $('#techLoad').textContent = e.message; }
+}
+$('#techBack').onclick = showTechList;
+
+// ----- Inventory -----
+let invTimer;
+$('#invQ').oninput = () => {
+  clearTimeout(invTimer);
+  const q = $('#invQ').value.trim();
+  if (q.length < 2) { $('#invList').innerHTML = ''; $('#invMsg').hidden = false; $('#invMsg').textContent = 'Type at least 2 letters.'; return; }
+  invTimer = setTimeout(async () => {
+    $('#invMsg').hidden = false; $('#invMsg').textContent = 'Searching…';
+    try {
+      const { products } = await api('/api/inventory?q=' + encodeURIComponent(q));
+      if (q !== $('#invQ').value.trim()) return;
+      if (!products.length) { $('#invList').innerHTML = ''; $('#invMsg').textContent = 'Nothing found.'; return; }
+      $('#invMsg').hidden = true;
+      $('#invList').innerHTML = products.map((p) => `<div class="item">
+        <div class="nm">${esc(p.name)}<small>${esc([p.description, p.upc && 'UPC ' + p.upc].filter(Boolean).join(' · '))}</small></div>
+        <div class="qty${p.quantity !== null && p.quantity <= 0 ? ' zero' : ''}">${p.quantity === null ? '—' : esc(p.quantity)}<small>${p.quantity === null ? 'not tracked' : 'in stock'}${p.price !== null ? ' · $' + esc(Number(p.price).toFixed(2)) : ''}</small></div></div>`).join('');
+    } catch (e) { $('#invMsg').textContent = e.message; }
+  }, 350);
+};
+
+// ----- Came in with the unit -----
+let chosenItems = [];
+function drawItems() {
+  $('#itemAdd').innerHTML = '<option value="">' + (chosenItems.length ? 'Add another item' : 'Select an item') + '</option>'
+    + ITEM_PRESETS.filter((t) => !chosenItems.includes(t)).map((t) => `<option>${esc(t)}</option>`).join('');
+  $('#items').innerHTML = chosenItems.map((t, i) => `<button type="button" data-i="${i}" title="Remove">${esc(t)}</button>`).join('');
+  $('#items').querySelectorAll('button').forEach((b) => b.onclick = () => { chosenItems.splice(Number(b.dataset.i), 1); drawItems(); });
+}
+$('#itemAdd').onchange = () => { const v = $('#itemAdd').value; if (v) chosenItems.push(v); drawItems(); };
+drawItems();
+const pickedItems = () => chosenItems
+  .concat($('#itemsOther').value.split(',').map((x) => x.trim()).filter(Boolean));
+
+// ----- Pickup or delivery -----
+$('#svcType').onchange = () => {
+  $('#svcFields').hidden = !$('#svcType').value;
+  if ($('#svcType').value && !field('service_city').value) field('service_city').value = chosenCustomer?.city || field('city').value;
+};
+
+// ----- Customer search -----
+let searchTimer;
+$('#search').oninput = () => {
+  clearTimeout(searchTimer);
+  const q = $('#search').value.trim();
+  if (q.length < 2) { $('#results').hidden = true; return; }
+  searchTimer = setTimeout(async () => {
+    try {
+      const { customers } = await api('/api/customers/search?q=' + encodeURIComponent(q));
+      const box = $('#results');
+      if (!customers.length) { box.innerHTML = '<button disabled>No match. Add as a new customer below.</button>'; box.hidden = false; return; }
+      box.innerHTML = customers.map((c, i) =>
+        `<button data-i="${i}"><strong>${esc(c.name)}${c.business ? ' — ' + esc(c.business) : ''}</strong><small>${esc(c.phone)} ${c.address ? '· ' + esc(c.address) : ''}</small></button>`).join('');
+      box.hidden = false;
+      box.querySelectorAll('button[data-i]').forEach((b) => b.onclick = () => choose(customers[b.dataset.i]));
+    } catch (e) { $('#formMsg').textContent = e.message; }
+  }, 350);
+};
+function choose(c) {
+  chosenCustomer = c;
+  $('#chosenName').textContent = c.name;
+  $('#chosenInfo').textContent = [c.phone, c.address].filter(Boolean).join(' · ');
+  $('#chosen').hidden = false; $('#results').hidden = true; $('#newCustomer').hidden = true;
+  $('#search').hidden = true; $('#searchHint').hidden = true;
+  document.querySelector('label[for="search"]').hidden = true;
+}
+$('#clearChosen').onclick = () => {
+  chosenCustomer = null;
+  $('#chosen').hidden = true; $('#newCustomer').hidden = false; $('#search').hidden = false; $('#searchHint').hidden = false;
+  document.querySelector('label[for="search"]').hidden = false;
+  $('#search').value = ''; $('#search').focus();
+};
+
+// ----- Photos (shrunk on the tablet before upload) -----
+function shrink(file, max = 1800) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const s = Math.min(1, max / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      cv.toBlob((b) => resolve(b || file), 'image/jpeg', 0.85);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = () => resolve(file);
+    img.src = URL.createObjectURL(file);
+  });
+}
+async function addFiles(fileList) {
+  for (const f of fileList) {
+    if (photos.length >= 12) { $('#formMsg').textContent = '12 photos max per intake.'; break; }
+    const blob = await shrink(f);
+    photos.push({ blob, url: URL.createObjectURL(blob) });
+  }
+  renderPhotos();
+}
+function renderPhotos() {
+  $('#photos').innerHTML = photos.map((p, i) => `<figure><img src="${p.url}" alt="${p.label ? 'Label' : 'Photo ' + (i + 1)}"><button data-rm="${i}">Remove</button></figure>`).join('');
+  $('#photos').querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => {
+    URL.revokeObjectURL(photos[b.dataset.rm].url); photos.splice(b.dataset.rm, 1); renderPhotos();
+  });
+}
+
+// ----- Label scan: picture of the label fills in Make / Model / Serial -----
+const BRANDS = ['Bang & Olufsen', 'McIntosh', 'Marantz', 'Pioneer', 'Sony', 'Panasonic', 'Technics', 'Canon', 'Fujinon', 'Fujifilm', 'Epson', 'JVC', 'Yamaha', 'Denon', 'Onkyo', 'Sansui', 'Kenwood', 'Akai', 'Teac', 'Tascam', 'Revox', 'Studer', 'Nagra', 'Nakamichi', 'Harman Kardon', 'Luxman', 'Accuphase', 'Carver', 'Tandberg', 'Otari', 'Ampex', 'Fisher', 'Sharp', 'Hitachi', 'Toshiba', 'Mitsubishi', 'Samsung', 'LG', 'NEC', 'Barco', 'Christie', 'BenQ', 'Optoma', 'ViewSonic', 'InFocus', 'Sanyo', 'Eiki', 'Angenieux', 'Red', 'Blackmagic', 'Ikegami', 'Grass Valley', 'Bose', 'Klipsch', 'Aiwa', 'Philips', 'Dual', 'Thorens', 'Elmo', 'Wilcox-Gay'];
+function parseLabel(text) {
+  const t = String(text || '').replace(/[|]/g, 'I');
+  const grab = (re) => { const m = t.match(re); return m ? m[1].trim().replace(/[\s.,;:]+$/, '') : ''; };
+  const serial = grab(/(?:serial|ser\.?|s\s*\/\s*n|\bsn)\s*(?:no\.?|number|num\.?|#)?\s*[:.#\-]*\s*([A-Z0-9][A-Z0-9\-]{3,23})/i);
+  const model = grab(/(?:model|\bmod\.?|\btype)\s*(?:no\.?|number|num\.?|name|#)?\s*[:.#\-]*\s*([A-Z0-9][A-Z0-9\-\/]*(?: [A-Z0-9\-\/]*\d[A-Z0-9\-\/]*)?)/i);
+  const flat = t.toLowerCase().replace(/[^a-z0-9&]+/g, ' ');
+  let make = BRANDS.find((b) => (' ' + flat + ' ').includes(' ' + b.toLowerCase().replace(/[^a-z0-9&]+/g, ' ') + ' ')) || '';
+  if (!make && /\bb\s*&\s*o\b|bang\s+.{0,3}\s*olufsen/i.test(t)) make = 'Bang & Olufsen';
+  return { make, model: /^(no|number)$/i.test(model) ? '' : model, serial };
+}
+let ocrWorker = null;
+async function readInBrowser(blob) {
+  if (!window.Tesseract) {
+    await new Promise((ok, bad) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => bad(new Error('Label reader did not load')); document.head.appendChild(sc); });
+  }
+  if (!ocrWorker) {
+    ocrWorker = await Tesseract.createWorker('eng', 1, { workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/worker.min.js' });
+  }
+  const { data } = await ocrWorker.recognize(blob);
+  return parseLabel(data.text);
+}
+async function scanLabel(source) {
+  const msg = $('#labelMsg');
+  msg.textContent = 'Reading the label…';
+  const blob = await shrink(source, 1600);
+  // the label picture goes on the ticket with the other photos (replaces an earlier label shot)
+  const old = photos.findIndex((p) => p.label);
+  if (old >= 0) { URL.revokeObjectURL(photos[old].url); photos.splice(old, 1); }
+  if (photos.length < 12) { photos.unshift({ blob, url: URL.createObjectURL(blob), label: true }); renderPhotos(); }
+  let got = null;
+  try {
+    const fd = new FormData(); fd.append('label', blob, 'label.jpg');
+    got = await api('/api/read-label', { method: 'POST', body: fd });
+  } catch (e) {
+    try { got = await readInBrowser(blob); } catch (e2) { msg.textContent = 'Could not read the label. The picture is saved; type the make, model and serial number.'; return; }
+  }
+  const filled = [];
+  [['make', 'Make'], ['model', 'Model'], ['serial', 'Serial number']].forEach(([k, name]) => {
+    if (got[k]) { field(k).value = k === 'serial' ? got[k].toUpperCase() : got[k]; filled.push(name); }
+  });
+  const need = ['Make', 'Model', 'Serial number'].filter((n) => !filled.includes(n));
+  msg.textContent = filled.length
+    ? `Filled in ${filled.join(', ')} from the label. Check it against the unit.` + (need.length ? ` Could not read: ${need.join(', ')}.` : '')
+    : 'Could not read the label. The picture is saved; type the make, model and serial number.';
+}
+let labelStream = null;
+function labelStop() {
+  if (labelStream) labelStream.getTracks().forEach((t) => t.stop());
+  labelStream = null; $('#labelWrap').hidden = true; $('#labelOn').hidden = false;
+}
+$('#labelOn').onclick = async () => {
+  try {
+    labelStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    $('#labelVideo').srcObject = labelStream;
+    $('#labelWrap').hidden = false; $('#labelOn').hidden = true;
+  } catch (e) {
+    $('#labelMsg').textContent = 'No camera found, or the browser was not allowed to use it. Plug in the webcam, allow the camera, or choose a label photo.';
+  }
+};
+$('#labelOff').onclick = labelStop;
+$('#labelShot').onclick = () => {
+  const v = $('#labelVideo');
+  if (!v.videoWidth) return;
+  const cv = document.createElement('canvas');
+  cv.width = v.videoWidth; cv.height = v.videoHeight;
+  cv.getContext('2d').drawImage(v, 0, 0);
+  cv.toBlob((b) => { labelStop(); if (b) scanLabel(b); }, 'image/jpeg', 0.92);
+};
+$('#labelFile').onchange = (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) scanLabel(f); };
+
+// ----- Webcam: click, picture goes on this ticket -----
+let camStream = null;
+async function camStart() {
+  try {
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    $('#camVideo').srcObject = camStream;
+    $('#camWrap').hidden = false; $('#camOn').hidden = true;
+  } catch (e) {
+    $('#camMsg').textContent = 'No camera found, or the browser was not allowed to use it. Plug in the webcam, allow the camera, and try again.';
+  }
+}
+function camStop() {
+  if (vidRec) vidStop();
+  if (camStream) camStream.getTracks().forEach((t) => t.stop());
+  camStream = null; $('#camWrap').hidden = true; $('#camOn').hidden = false;
+}
+$('#camOn').onclick = camStart;
+$('#camOff').onclick = camStop;
+$('#camShot').onclick = () => {
+  const v = $('#camVideo');
+  if (!v.videoWidth) return;
+  if (photos.length >= 12) { $('#formMsg').textContent = '12 photos max per intake.'; return; }
+  const cv = document.createElement('canvas');
+  cv.width = v.videoWidth; cv.height = v.videoHeight;
+  cv.getContext('2d').drawImage(v, 0, 0);
+  cv.toBlob((b) => { if (b) { photos.push({ blob: b, url: URL.createObjectURL(b) }); renderPhotos(); } }, 'image/jpeg', 0.88);
+};
+
+// ----- Video: record a short clip on the intake camera, it goes on this ticket -----
+let clip = null, vidRec = null, vidChunks = [], vidTimer = null, vidAudio = null;
+async function vidStart() {
+  if (!camStream) return;
+  const tracks = [...camStream.getVideoTracks()];
+  // Sound is only recorded when the customer has agreed to be recorded
+  if ($('#recOk').checked) {
+    try { vidAudio = await navigator.mediaDevices.getUserMedia({ audio: true }); tracks.push(...vidAudio.getAudioTracks()); } catch {}
+  }
+  const type = ['video/webm;codecs=vp8,opus', 'video/webm', 'video/mp4'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  vidChunks = [];
+  vidRec = new MediaRecorder(new MediaStream(tracks), { ...(type ? { mimeType: type } : {}), videoBitsPerSecond: 900000, audioBitsPerSecond: 32000 });
+  vidRec.ondataavailable = (e) => { if (e.data.size) vidChunks.push(e.data); };
+  vidRec.onstop = () => {
+    const mime = (vidRec.mimeType || type || 'video/webm').split(';')[0];
+    const blob = new Blob(vidChunks, { type: mime });
+    vidClear();
+    clip = { blob, url: URL.createObjectURL(blob), ext: mime.includes('mp4') ? '.mp4' : '.webm' };
+    $('#vidPlay').src = clip.url; $('#vidBox').hidden = false;
+    vidRec = null;
+  };
+  vidRec.start(1000);
+  const t0 = Date.now();
+  $('#vidTime').hidden = false; $('#vidTime').textContent = 'Recording 0:00';
+  vidTimer = setInterval(() => {
+    const n = Math.floor((Date.now() - t0) / 1000);
+    $('#vidTime').textContent = `Recording ${Math.floor(n / 60)}:${String(n % 60).padStart(2, '0')}`;
+    if (n >= 180) vidStop();
+  }, 500);
+  $('#vidBtn').textContent = 'Stop video'; $('#vidBtn').classList.add('recording');
+  $('#camMsg').textContent = $('#recOk').checked ? 'Recording video with sound. 3 minutes max.' : 'Recording video without sound (check "Customer agrees to be recorded" to include sound). 3 minutes max.';
+}
+function vidStop() {
+  clearInterval(vidTimer); $('#vidTime').hidden = true;
+  if (vidRec && vidRec.state !== 'inactive') vidRec.stop();
+  if (vidAudio) vidAudio.getTracks().forEach((t) => t.stop());
+  vidAudio = null;
+  $('#vidBtn').textContent = 'Record video'; $('#vidBtn').classList.remove('recording');
+  $('#camMsg').textContent = 'Shoot the whole unit, any damage, the serial number plate, and anything that came in with it.';
+}
+function vidClear() {
+  if (clip) URL.revokeObjectURL(clip.url);
+  clip = null; $('#vidBox').hidden = true; $('#vidPlay').removeAttribute('src');
+}
+$('#vidBtn').onclick = () => (vidRec ? vidStop() : vidStart());
+$('#vidDel').onclick = vidClear;
+
+// ----- Microphone: record the customer, type out what they say -----
+let micStream = null, recorder = null, recChunks = [], recTimer = null, speech = null;
+$('#recOk').onchange = () => { $('#micBtn').disabled = !$('#recOk').checked && !recorder; };
+async function micStart() {
+  if (!$('#recOk').checked) return;
+  try {
+    micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  } catch (e) {
+    $('#micMsg').textContent = 'No microphone found, or the browser was not allowed to use it.';
+    return;
+  }
+  const type = ['audio/webm', 'audio/mp4', 'audio/ogg'].find((t) => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) || '';
+  recChunks = [];
+  recorder = new MediaRecorder(micStream, type ? { mimeType: type, audioBitsPerSecond: 32000 } : undefined);
+  recorder.ondataavailable = (e) => { if (e.data.size) recChunks.push(e.data); };
+  recorder.onstop = () => {
+    const mime = recorder.mimeType || type || 'audio/webm';
+    const blob = new Blob(recChunks, { type: mime });
+    if (recording) URL.revokeObjectURL(recording.url);
+    recording = { blob, url: URL.createObjectURL(blob), ext: mime.includes('mp4') ? '.m4a' : mime.includes('ogg') ? '.ogg' : '.webm' };
+    $('#recPlay').src = recording.url; $('#recPlay').hidden = false; $('#recDel').hidden = false;
+    $('#micMsg').textContent = 'Recording saved. It goes on the ticket when you click Create ticket.';
+    recorder = null;
+    $('#micBtn').disabled = !$('#recOk').checked;
+  };
+  recorder.start(1000);
+
+  // Type what is said into the problem box (Chrome and Edge)
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (SR) {
+    const box = field('problem');
+    let base = box.value ? box.value.trimEnd() + ' ' : '';
+    speech = new SR(); speech.continuous = true; speech.interimResults = true; speech.lang = 'en-US';
+    speech.onresult = (e) => {
+      let fin = '', interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) (e.results[i].isFinal ? (fin += e.results[i][0].transcript) : (interim += e.results[i][0].transcript));
+      base += fin; box.value = base + interim;
+    };
+    speech.onend = () => { if (recorder && speech) { try { speech.start(); } catch {} } };
+    try { speech.start(); } catch {}
+  }
+
+  const t0 = Date.now();
+  $('#recTime').hidden = false; $('#recTime').textContent = 'Recording 0:00';
+  recTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    $('#recTime').textContent = `Recording ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+    if (s >= 20 * 60) micStop();
+  }, 500);
+  $('#micBtn').textContent = 'Stop recording'; $('#micBtn').classList.add('recording');
+  $('#micMsg').innerHTML = '<strong>Recording. First ask the customer: "Can I record you?" and get the yes on the recording.</strong> '
+    + (SR ? 'Everything said is being typed into the box above.' : 'This browser cannot type out speech, so only the recording is saved. Use Chrome to get the words typed out.');
+}
+function micStop() {
+  clearInterval(recTimer); $('#recTime').hidden = true;
+  const sp = speech; speech = null; if (sp) { try { sp.stop(); } catch {} }
+  if (recorder && recorder.state !== 'inactive') recorder.stop();
+  if (micStream) micStream.getTracks().forEach((t) => t.stop());
+  micStream = null;
+  $('#micBtn').textContent = 'Record customer'; $('#micBtn').classList.remove('recording');
+}
+function recClear() {
+  if (recording) URL.revokeObjectURL(recording.url);
+  recording = null; $('#recPlay').hidden = true; $('#recPlay').removeAttribute('src'); $('#recDel').hidden = true;
+  $('#micMsg').textContent = 'Ask the customer first. If they agree, check the box and click Record, then ask "Can I record you?" so the yes is on the recording.';
+}
+$('#micBtn').onclick = () => (recorder ? micStop() : micStart());
+$('#recDel').onclick = recClear;
+$('#gallery').onchange = (e) => { addFiles(e.target.files); e.target.value = ''; };
+
+// ----- Submit -----
+$('#submitBtn').onclick = async () => {
+  $('#formMsg').textContent = '';
+  const need = chosenCustomer ? ['make', 'model', 'problem']
+    : ['firstname', 'lastname', 'phone', 'address', 'city', 'state', 'zip', 'make', 'model', 'problem'];
+  if (recorder) { micStop(); await new Promise((r) => setTimeout(r, 400)); }
+  if (vidRec) { vidStop(); await new Promise((r) => setTimeout(r, 400)); }
+  if ($('#svcType').value) need.push('service_city');
+  const missing = need.filter((n) => !field(n).value.trim());
+  if (missing.length) {
+    $('#formMsg').textContent = 'Still needed: ' + missing.join(', ');
+    field(missing[0]).focus();
+    return;
+  }
+
+  const fd = new FormData();
+  document.querySelectorAll('#app [name]').forEach((el) => { if (el.value.trim()) fd.append(el.name, el.value.trim()); });
+  if (chosenCustomer) fd.append('customer_id', chosenCustomer.id);
+  pickedItems().forEach((it) => fd.append('items', it));
+  photos.forEach((p, i) => fd.append('photos', p.blob, p.label ? 'label.jpg' : `photo-${i + 1}.jpg`));
+  if (clip) fd.append('video', clip.blob, 'clip' + clip.ext);
+  if (recording) {
+    fd.append('audio', recording.blob, 'customer' + recording.ext);
+    fd.set('private_notes', [field('private_notes').value.trim(), 'Customer agreed to be recorded. Voice recording attached.'].filter(Boolean).join('\n'));
+  }
+
+  const btn = $('#submitBtn');
+  btn.disabled = true; btn.textContent = 'Creating ticket…';
+  try {
+    const r = await api('/api/intake', { method: 'POST', body: fd });
+    $('#doneNum').textContent = '#' + (r.ticketNumber || r.ticketId);
+    $('#doneWarn').innerHTML = (r.warnings || []).map((w) => `<li>${esc(w)}</li>`).join('');
+    doneShowing = true; camStop(); labelStop();
+    $('#app').hidden = true; $('#bar').hidden = true; $('#done').hidden = false;
+  } catch (e) {
+    $('#formMsg').textContent = 'Ticket not created: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Create ticket';
+  }
+};
+
+$('#nextBtn').onclick = () => {
+  document.querySelectorAll('#app [name]').forEach((el) => { el.value = el.name === 'state' ? 'CA' : (el.tagName === 'SELECT' ? el.options[0]?.value || '' : ''); });
+  photos.forEach((p) => URL.revokeObjectURL(p.url)); photos = []; renderPhotos();
+  recClear(); vidClear(); $('#recOk').checked = false; $('#micBtn').disabled = true;
+  chosenItems = []; drawItems(); $('#itemsOther').value = '';
+  $('#svcFields').hidden = true;
+  if (chosenCustomer) $('#clearChosen').click();
+  doneShowing = false;
+  $('#done').hidden = true; $('#app').hidden = false; $('#bar').hidden = false;
+  window.scrollTo(0, 0);
+};
+
+// ----- Pickups and deliveries -----
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dayLabel(iso) {
+  if (!iso) return 'No date yet';
+  const d = new Date(iso + 'T12:00:00');
+  if (isNaN(d)) return iso;
+  const nice = d.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+  return iso === today() ? `Today, ${nice}` : iso < today() ? `Overdue: ${nice}` : nice;
+}
+async function loadSchedule() {
+  $('#schedMsg').hidden = false; $('#schedMsg').textContent = 'Loading…';
+  try {
+    const { rows } = await api('/api/schedule');
+    if (!rows.length) { $('#schedList').innerHTML = ''; $('#schedMsg').textContent = 'No pickups or deliveries on the list.'; return; }
+    $('#schedMsg').hidden = true;
+    let html = '', last = null;
+    for (const r of rows) {
+      if (r.date !== last) { html += `<div class="day${r.date && r.date < today() ? ' late' : ''}">${esc(dayLabel(r.date))}</div>`; last = r.date; }
+      html += `<div class="job"><div class="who">${esc(r.customer || 'Customer')}<small>Ticket #${esc(r.ticketNumber)}</small></div>
+        <div class="kind">${esc(r.type)}</div><div>${esc(r.city)}</div>
+        <button type="button" data-done="${esc(r.ticketId)}">Done</button>
+        ${r.instructions ? `<div class="inst">${esc(r.instructions)}</div>` : ''}</div>`;
+    }
+    $('#schedList').innerHTML = html;
+    $('#schedList').querySelectorAll('[data-done]').forEach((b) => b.onclick = async () => {
+      b.disabled = true;
+      try { await api(`/api/schedule/${b.dataset.done}/done`, { method: 'POST' }); loadSchedule(); }
+      catch (e) { b.disabled = false; $('#schedMsg').hidden = false; $('#schedMsg').textContent = e.message; }
+    });
+  } catch (e) { $('#schedMsg').textContent = e.message; }
+}
+$('#schedRefresh').onclick = loadSchedule;
+$('#addBtn').onclick = async () => {
+  const msg = $('#addMsg'); msg.className = 'hint badmsg';
+  if (!$('#addNum').value.trim() || !$('#addCity').value.trim()) { msg.textContent = 'Ticket number and city are needed.'; return; }
+  $('#addBtn').disabled = true;
+  try {
+    const r = await api('/api/schedule', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+      ticket_number: $('#addNum').value.trim(), service_type: $('#addType').value, service_date: $('#addDate').value,
+      service_city: $('#addCity').value.trim(), service_instructions: $('#addInst').value.trim() }) });
+    msg.className = 'hint okmsg'; msg.textContent = `Added: ${r.customer || 'ticket'} #${r.ticketNumber}`;
+    ['#addNum', '#addDate', '#addCity', '#addInst'].forEach((id) => { $(id).value = ''; });
+    loadSchedule();
+  } catch (e) { msg.textContent = e.message; }
+  finally { $('#addBtn').disabled = false; }
+};
+
+// ----- Return check -----
+let retTicket = null;
+async function retLookup() {
+  const msg = $('#retMsg'); msg.className = 'hint'; msg.textContent = 'Looking…'; $('#retBox').hidden = true;
+  try {
+    const t = await api('/api/tickets/' + encodeURIComponent($('#retNum').value.trim() || '0') + '/items');
+    retTicket = t;
+    $('#retWho').textContent = `${t.customer || 'Customer'} — ticket #${t.ticketNumber}`;
+    $('#retSubj').textContent = t.subject;
+    if (!t.items.length) { msg.textContent = 'Nothing was listed as coming in with this unit.'; return; }
+    msg.textContent = t.lastCheck ? 'Last check — ' + t.lastCheck.replace(/\n/g, ' · ') : 'Check each item as it goes back to the customer.';
+    $('#retItems').innerHTML = t.items.map((it) => `<label class="check"><input type="checkbox" value="${esc(it)}"> ${esc(it)}</label>`).join('');
+    $('#retBox').hidden = false;
+  } catch (e) { msg.className = 'hint badmsg'; msg.textContent = e.message; }
+}
+$('#retFind').onclick = retLookup;
+$('#retNum').onkeydown = (e) => { if (e.key === 'Enter') retLookup(); };
+$('#retSave').onclick = async () => {
+  const boxes = [...document.querySelectorAll('#retItems input')];
+  const msg = $('#retMsg');
+  $('#retSave').disabled = true;
+  try {
+    const missing = boxes.filter((b) => !b.checked).map((b) => b.value);
+    await api(`/api/tickets/${retTicket.ticketId}/returned`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ returned: boxes.filter((b) => b.checked).map((b) => b.value), missing }) });
+    msg.className = missing.length ? 'hint badmsg' : 'hint okmsg';
+    msg.textContent = missing.length ? 'Saved. NOT returned: ' + missing.join(', ') : 'Saved. Everything went back with the customer.';
+  } catch (e) { msg.className = 'hint badmsg'; msg.textContent = e.message; }
+  finally { $('#retSave').disabled = false; }
+};
+
+if (PIN) { $('#pin').value = PIN; unlock(); }
+</script>
+</body>
+</html>
