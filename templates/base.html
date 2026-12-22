@@ -195,7 +195,6 @@ select{min-height:44px}
 <a href="/bang-olufsen">Bang &amp; Olufsen Service</a>
 </div></div>
 <a class="nav-item" href="/ticket-status"><span><span style="color:#15803d;font-weight:700" aria-hidden="true">&#10003;</span> Check on Your Repair Status</span></a>
-<a class="nav-item" href="/upload-footage"><span><i class="fas fa-upload" aria-hidden="true"></i> Upload Footage</span></a>
 <a class="nav-item" href="/start-ticket"><span><i class="fas fa-ticket-alt" aria-hidden="true"></i> Start a New Service Ticket Online</span></a>
 <a class="nav-item" href="tel:+19804797047"><span><i class="fas fa-phone-alt" aria-hidden="true"></i> Start a New Service Ticket by Phone</span></a>
 </nav>
@@ -215,6 +214,7 @@ select{min-height:44px}
 <a class="fb-est" href="/estimate"><i class="fas fa-bolt" aria-hidden="true"></i> Get a quick estimate by text</a>
 {% if request.path != "/start-ticket" %}<a class="fb-start fb-start-type" href="/start-ticket"><i class="fas fa-ticket-alt" aria-hidden="true"></i> Start a New Service Ticket</a>{% endif %}
 {% if request.path != "/start-ticket" %}<a class="fb-start fb-start-call" href="/start-ticket" aria-label="Open a service ticket"><i class="fas fa-ticket-alt" aria-hidden="true"></i> Open Service Ticket</a>{% endif %}
+{% if request.path != "/upload-footage" %}<a class="fb-sms" href="/upload-footage"><i class="fas fa-upload" aria-hidden="true"></i> Upload Footage</a>{% endif %}
 <a class="fb-call" href="tel:+18182444440" aria-label="Call Tek Media Group at (818) 244-4440"><i class="fas fa-phone-alt" aria-hidden="true"></i> (818) 244-4440</a>
 </div>
 
